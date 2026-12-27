@@ -1,34 +1,63 @@
 /* The "+ Project" row goes above the sessions; the sidebar's own place for a panel is under the filter. */
 #sidebar > .plugin-mount:has(.plus) { order: -1; }
 
-/* The dock sits beside the toolbar's icons, where it covers no block. With tabs along the top that row is
-   taken, and the dock keeps the slot's own place below it. Of its two mounts (`lib/dock.luau`) the sidebar's is
-   the one in the row, and the sidebar is there only with tabs at the side. */
-html.tabs-v body > .plugin-mount:has(.gd-dock) { display: none; }
-#sidebar > .plugin-mount:has(.gd-dock) { position: absolute; }
-#sidebar .gd-dock {
-	position: fixed;
-	top: 6px;
-	right: calc(256px + var(--gd-caption, 0px) + var(--gd-update, 0px));
+/* Where the dock goes, and the card where a message is written, which hangs from it. By default that is the
+   corner of the blocks, as with tabs along the top, which leave no room in their row. All in the interface's own
+   px, which its zoom scales. */
+html {
+	--bt-row: calc(var(--tn-bar, 0px) / var(--tn-zoom, 1)); /* what the window keeps above the blocks */
+	--bt-caption: 12px; /* and at the end of that row: its own minimize, maximize and close buttons */
+	--bt-corner-top: calc(var(--bt-row) + var(--bt-head, 0px) + 10px);
+	--bt-corner-right: calc(12px + (var(--bt-files, 0px) + var(--bt-inspector, 0px)) / var(--tn-zoom, 1));
+	--bt-top: var(--bt-corner-top);
+	--bt-right: var(--bt-corner-right);
+	/* Which of its two mounts shows (`lib/dock.luau`). */
+	--bt-side: none;
+	--bt-over: block;
 }
-/* The card where a message is written hangs from it. */
-html.tabs-v .plugin-mount:has(.bt-commit) {
-	top: 40px;
-	right: calc(256px + var(--gd-caption, 0px) + var(--gd-update, 0px));
+html.csd:not(.lay-rail, .lay-float.tabs-v) { --bt-caption: calc(112px / var(--tn-zoom, 1)); }
+html:has(.tn-stage > .tn-pane.headed) { --bt-head: 32px; }
+/* The blocks reach the window's top. */
+html:is(.lay-rail, .lay-float.tabs-v, .lay-studio.tabs-v:not(.csd, .tabs-auto)) { --bt-row: 0px; }
+html.lay-rail.tabs-v.tabs-auto { --bt-row: calc(var(--tn-band) / var(--tn-zoom, 1)); }
+/* These have a row with nothing in it but the window's buttons. */
+html:is(.lay-studio.tabs-v:is(.csd, .tabs-auto), .lay-rail.tabs-v.tabs-auto, .lay-dock.csd:not(.tn-widgets)) {
+	--bt-top: calc((var(--bt-row) - 28px) / 2);
+	--bt-right: var(--bt-caption);
+	&.tabs-v { --bt-side: block; --bt-over: none; }
 }
-/* The window's own minimize, maximize and close buttons. */
-html.csd { --gd-caption: 100px; }
-/* The button of an update that waits. */
-html.tn-update { --gd-update: 150px; }
-/* Too narrow for that row: the slot's own place again. */
+/* With the tabs at the side the toolbar has room before its icons. */
+html.lay-tiles.tabs-v {
+	--bt-top: calc((var(--bt-row) - 28px) / 2);
+	--bt-right: calc(244px + var(--bt-tool, 0px) + var(--bt-caption));
+	--bt-side: block;
+	--bt-over: none;
+	--bt-room: 300px;
+	/* The Agent Inspector's button comes and goes among the icons. */
+	&:has(#tabbar .tn-insp-t.offered) { --bt-tool: 30px; }
+	/* Words as wide as their language makes them, about an update or a chat on its way to the cloud, stand among
+	   the icons too: they go to the row's start, and give way when it gets tight. */
+	#tabbar .tb-in > :is(.tb-tools, .tn-ib-badge) { order: 2; }
+	#tabbar .tb-in > .tb-sp { order: 1; min-width: var(--bt-room); }
+	#tabbar .tb-in > :is(.tn-up, .tn-kick) { flex: 0 1 auto; min-width: 31px; margin-left: 6px; }
+	#tabbar .tb-in > :is(.tn-up, .tn-kick) > .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* No room there in a narrow window. */
 @media (max-width: 1200px) {
-	html.tabs-v body > .plugin-mount:has(.gd-dock) { display: block; top: 50px; right: calc(12px + var(--bt-files, 0px)); }
-	#sidebar > .plugin-mount:has(.gd-dock) { display: none; }
-	html.tabs-v .plugin-mount:has(.bt-commit) { top: 84px; right: calc(12px + var(--bt-files, 0px)); }
+	html.lay-tiles.tabs-v {
+		--bt-top: var(--bt-corner-top);
+		--bt-right: var(--bt-corner-right);
+		--bt-side: none;
+		--bt-over: block;
+		--bt-room: 8px;
+	}
 }
-/* There it keeps clear of a Files pane on the right (`lib/files.luau`). */
-html:not(.tabs-v) body > .plugin-mount:has(.gd-dock) { right: calc(12px + var(--bt-files, 0px)); }
-html:not(.tabs-v) .plugin-mount:has(.bt-commit) { top: 84px; right: calc(12px + var(--bt-files, 0px)); }
+body > .plugin-mount:has(.gd-dock) { display: var(--bt-over); top: var(--bt-top); right: var(--bt-right); }
+#sidebar > .plugin-mount:has(.gd-dock) { display: var(--bt-side); position: absolute; }
+#sidebar .gd-dock { position: fixed; top: var(--bt-top); right: var(--bt-right); }
+.plugin-mount:has(.bt-commit) { top: calc(var(--bt-top) + 34px); right: var(--bt-right); }
+/* The find bar opens in that corner. */
+html:has(.tn-find:not([hidden])) body > .plugin-mount:has(.gd-dock) { display: none; }
 
 /* While a review, a file or a waiting block shows over the tab, Escape is for closing that. */
 html:has(.tn-pane:is(.glimpse, .summoned)) .plugin-mount[data-plugin="better-tern"][data-slot="overlay.panel"] { display: none; }
@@ -39,6 +68,12 @@ html { --bt-edge: 0px; }
 html.dense-islands { --bt-edge: 4px; }
 html.lay-tiles { --bt-edge: -2px; }
 html.lay-tiles.dense-islands { --bt-edge: -3px; }
-.plugin-mount:has(.bt-grip) { top: 40px; bottom: 0; right: var(--bt-edge); width: 600px; pointer-events: none; }
+.plugin-mount:has(.bt-grip) {
+	top: 40px;
+	bottom: 0;
+	right: calc(var(--bt-edge) + var(--bt-inspector, 0px));
+	width: 600px;
+	pointer-events: none;
+}
 html.lay-dock .plugin-mount:has(.bt-grip) { bottom: 66px; }
 html:not(:has(.tn-stage > .ft.on)) .plugin-mount:has(.bt-grip), html.ft-over .plugin-mount:has(.bt-grip) { display: none; }

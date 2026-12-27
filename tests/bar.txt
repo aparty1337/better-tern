@@ -1,0 +1,12 @@
+# The buttons cover none of Tern's in the toolbar, however long the words about an update are.
+ready
+wait 500
+expect-node ".gd-dock"
+update ready
+locale ru
+wait 2500
+click "#tabbar .tb-tools .icon-btn:nth-child(3)"
+wait 900
+expect-node ".tn-pane.multi"
+expect-node "html:not(:has([data-ui='desk']))"
+shot bar
