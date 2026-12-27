@@ -22,9 +22,11 @@ local function draw_row(ui: any, section: string, row: any)
 			ui.classes(control, "choice")
 			ui.el(id .. ":v", control, "span")
 			ui.classes(id .. ":v", "value")
-			ui.el(id .. ":i", control, "span")
-			ui.classes(id .. ":i", "icon")
-			ui.icon(id .. ":i", row.icon)
+			if row.icon then
+				ui.el(id .. ":i", control, "span")
+				ui.classes(id .. ":i", "icon")
+				ui.icon(id .. ":i", row.icon)
+			end
 		end
 		ui.bind(control, "click")
 	end
@@ -45,6 +47,12 @@ local function draw_row(ui: any, section: string, row: any)
 		end
 	end
 	ui.text(id .. ":v", value)
+	if not row.icon then
+		-- The button's own words say what it does.
+		ui.attr(control, "aria-label", value)
+		ui.attr(control, "aria-disabled", tostring(row.off))
+		ui.classes(control, if row.off then "choice plain off" elseif row.main then "choice plain main" else "choice plain")
+	end
 end
 
 local function draw(ui: any, model: any)
@@ -123,7 +131,7 @@ return {
 			ui.send(row.id, "switch", tostring(not row.on))
 		elseif row and row.options then
 			ui.menu(ev.key, row.options, { select = row.value })
-		elseif row then
+		elseif row and not row.off then
 			ui.send(row.id, "ask", "")
 		end
 	end,

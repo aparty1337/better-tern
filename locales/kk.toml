@@ -260,3 +260,7 @@ command = "Better Tern қосымшасын {version} нұсқасына жаң�
 running = "Better Tern жаңартылуда…"
 done = "Better Tern {version} нұсқасына жаңартылды"
 failed = "Better Tern жаңартылмады"
+check = "Жаңартуларды тексеру"
+checking = "Жаңартулар тексеріліп жатыр…"
+unchecked = "Жаңартуларды тексеру мүмкін болмады"
+current = "Соңғы нұсқа орнатылған · тексерілген уақыты: {when}"

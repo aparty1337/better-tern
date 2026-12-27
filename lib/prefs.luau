@@ -5,16 +5,19 @@ local files = require("./files")
 local languages = require("./languages")
 local projects = require("./projects")
 local settings = require("./settings")
+local update = require("./update")
 local writer = require("./writer")
 local t = require("./text")
 
 local DIALOG = "settings"
 
--- `on` makes a row a switch, `options` a menu; one with neither asks outside the dialog.
+-- `on` makes a row a switch, `options` a menu; one with neither asks outside the dialog, or, without an icon,
+-- has a plain button: `main` for what stands out, `off` while it can't be pressed.
 type Option = { id: string, label: string }
 type Row = {
 	id: string, label: string, hint: string?,
 	on: boolean?, value: string?, options: { Option }?, icon: string?,
+	main: boolean?, off: boolean?,
 }
 
 local opened = false
@@ -105,7 +108,7 @@ local function model(): any
 				},
 			},
 			{ id = "files", title = t("settings.files"), rows = pane },
-			{ id = "news", title = t("settings.news"), rows = { switch("updates") } },
+			{ id = "news", title = t("settings.news"), rows = { update.row(), switch("updates") } },
 		},
 	}
 end
@@ -148,6 +151,8 @@ function prefs.open(cx: any)
 				settings.set(ev.key, ev.value == "true")
 				files.draw(cx)
 				prefs.changed()
+			elseif ev.ev == "ask" and ev.key == "version" then
+				update.press(cx)
 			elseif ev.ev == "ask" then
 				close()
 				if ev.key == "language" then

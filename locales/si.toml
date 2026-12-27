@@ -260,3 +260,7 @@ command = "Better Tern {version} වෙත යාවත්කාලීන කර
 running = "Better Tern යාවත්කාලීන වෙමින්…"
 done = "Better Tern {version} වෙත යාවත්කාලීන විය"
 failed = "Better Tern යාවත්කාලීන වුණේ නැහැ"
+check = "යාවත්කාලීන තිබේද බලන්න"
+checking = "යාවත්කාලීන තිබේදැයි පරීක්ෂා කරමින්…"
+unchecked = "යාවත්කාලීන තිබේදැයි පරීක්ෂා කිරීමට නොහැකි විය"
+current = "නවතම අනුවාදයේ ඇත · පරීක්ෂා කළේ {when}"

@@ -59,6 +59,10 @@
 	font: 500 12.5px/16px var(--sans);
 }
 .choice:hover { background: var(--fill-4); }
+.plain { padding: 0 12px; }
+.main { background: var(--accent-fill); color: #fff; }
+.main:hover { background: var(--accent-fill-hover); }
+.off, .off:hover { background: var(--fill-3); color: var(--t3); }
 .value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .icon { display: flex; flex: none; width: 14px; height: 14px; color: var(--t2); }
 .icon svg { width: 14px; height: 14px; }

@@ -118,8 +118,9 @@ You need `git`, and `gh` signed in with `gh auth login` for GitHub repositories 
 has the rest: commit without a push, pull, undo the last commit while it isn’t pushed, a pull request when
 you’re on a branch, and the settings.
 
-Once a day the plugin looks on GitHub for a new version and tells you about it. Update from the same menu,
-or run the install command with `--force`. Your settings stay either way.
+Once a day the plugin looks on GitHub for a new version and tells you about it. You can also check any time in
+the settings. Update there, from the same menu, or run the install command with `--force`. Your settings stay
+either way.
 
 > [!WARNING]
 > agy runs without permission prompts by default: it edits files and runs commands on its own, also after Tern restarts.
