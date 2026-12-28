@@ -4,7 +4,7 @@ local process = require("./run")
 local settings = require("./settings")
 local t = require("./text")
 
-local REPOSITORY = "sa413x/better-tern"
+local REPOSITORY = "aparty1337/better-tern"
 local DAY = 24 * 60 * 60
 local HOUR_MS = 60 * 60 * 1000
 

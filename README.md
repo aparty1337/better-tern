@@ -120,7 +120,7 @@ A Git panel like GitHub Desktop, run configurations, commit messages written by 
 ## Install
 
 ```sh
-tern plugin install github.com/sa413x/better-tern
+tern plugin install github.com/aparty1337/better-tern
 ```
 
 You need `git`, and `gh` signed in with `gh auth login` for GitHub repositories and pull requests.
