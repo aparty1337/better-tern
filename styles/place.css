@@ -1,68 +1,29 @@
 /* The "+ Project" row goes above the sessions; the sidebar's own place for a panel is under the filter. */
 #sidebar > .plugin-mount:has(.plus) { order: -1; }
 
-/* Where the dock goes, and the card where a message is written, which hangs from it. By default that is the
-   corner of the blocks, as with tabs along the top, which leave no room in their row. All in the interface's own
-   px, which its zoom scales. */
-html {
-	--bt-row: calc(var(--tn-bar, 0px) / var(--tn-zoom, 1)); /* what the window keeps above the blocks */
-	--bt-caption: 12px; /* and at the end of that row: its own minimize, maximize and close buttons */
-	--bt-corner-top: calc(var(--bt-row) + var(--bt-head, 0px) + 10px);
-	--bt-corner-right: calc(12px + (var(--bt-files, 0px) + var(--bt-inspector, 0px)) / var(--tn-zoom, 1));
-	--bt-top: var(--bt-corner-top);
-	--bt-right: var(--bt-corner-right);
-	/* Which of its two mounts shows (`lib/dock.luau`). */
-	--bt-side: none;
-	--bt-over: block;
-	--bt-under: 34px; /* what it covers of a picture in picture in its corner */
+/* The dock stands in Tern's widget bar, which no layout lets cover a block: at its end, or in the place of the
+   Git widget where the user put that. Tern mounts it at the row's end, so what comes after the widget goes
+   behind it. While the bar is edited, the widget itself is seen. */
+#widgetbar .plugin-mount:has(.gd-dock) { flex: none; order: 2; margin-left: auto; }
+#widgetbar.editing .plugin-mount:is(:has(.gd-dock), :has(.bt-commit)) { display: none; }
+#widgetbar:not(.editing) .wg[data-widget='better-tern/git'] { display: none; }
+#widgetbar .wg[data-widget='better-tern/git'] ~ .plugin-mount:has(.gd-dock) { margin-left: 0; }
+#widgetbar .wg[data-widget='better-tern/git'] ~ .wg { order: 3; }
+/* These blocks reach a little into the bar, up to where its own widgets begin. */
+html.lay-tiles.dense-islands #widgetbar .gd-dock { height: 20px; }
+html.lay-tiles.dense-islands #widgetbar .gd-dock .part { height: 16px; }
+/* The card's mount is an empty spot at the dock's left edge, which the card is anchored to. It takes back the
+   gap each look of the bar puts after it. */
+#widgetbar .plugin-mount:has(.bt-commit) { flex: none; order: 1; width: 0; height: 22px; margin: 0 -18px 0 auto; }
+html:is(.tn-wl-pills, .tn-wl-outline) #widgetbar .plugin-mount:has(.bt-commit) { margin-right: -6px; }
+html.tn-wl-divided #widgetbar .plugin-mount:has(.bt-commit) { margin-right: -21px; }
+#widgetbar .wg[data-widget='better-tern/git'] ~ .plugin-mount:has(.bt-commit) { margin-left: 0; }
+#widgetbar:has(.bt-commit) .plugin-mount:has(.gd-dock) { margin-left: 0; }
+#widgetbar .bt-spot { height: 22px; }
+/* With the bar put away the card floats at the slot's own place, clear of what stands on the right. */
+.plugin-mount[data-slot='overlay.panel']:has(.bt-commit) {
+	right: calc(12px + (var(--bt-files, 0px) + var(--bt-inspector, 0px)) / var(--tn-zoom, 1));
 }
-html.csd:not(.lay-rail, .lay-float.tabs-v) { --bt-caption: calc(112px / var(--tn-zoom, 1)); }
-html:has(.tn-stage > .tn-pane:is(.headed, .pip-expanded)) { --bt-head: 32px; }
-/* The blocks reach the window's top. */
-html:is(.lay-rail, .lay-float.tabs-v, .lay-studio.tabs-v:not(.csd, .tabs-auto)) { --bt-row: 0px; }
-html.lay-rail.tabs-v.tabs-auto { --bt-row: calc(var(--tn-band) / var(--tn-zoom, 1)); }
-/* These have a row with nothing in it but the window's buttons. */
-html:is(.lay-studio.tabs-v:is(.csd, .tabs-auto), .lay-rail.tabs-v.tabs-auto, .lay-dock.csd:not(.tn-widgets)) {
-	--bt-top: calc((var(--bt-row) - 28px) / 2);
-	--bt-right: var(--bt-caption);
-	&.tabs-v { --bt-side: block; --bt-over: none; }
-	--bt-under: 0px;
-}
-/* With the tabs at the side the toolbar has room before its icons. */
-html.lay-tiles.tabs-v {
-	--bt-top: calc((var(--bt-row) - 28px) / 2);
-	--bt-right: calc(244px + var(--bt-tool, 0px) + var(--bt-caption));
-	--bt-side: block;
-	--bt-over: none;
-	--bt-under: 0px;
-	--bt-room: 520px;
-	/* The Agent Inspector's button comes and goes among the icons. */
-	&:has(#tabbar .tn-insp-t.offered) { --bt-tool: 30px; }
-	/* Words as wide as their language makes them, about an update or a chat on its way to the cloud, stand among
-	   the icons too: they go to the row's start, and give way when it gets tight. */
-	#tabbar .tb-in > :is(.tb-tools, .tn-ib-badge) { order: 2; }
-	#tabbar .tb-in > .tb-sp { order: 1; min-width: var(--bt-room); }
-	#tabbar .tb-in > :is(.tn-up, .tn-kick) { flex: 0 1 auto; min-width: 31px; margin-left: 6px; }
-	#tabbar .tb-in > :is(.tn-up, .tn-kick) > .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-}
-/* No room there in a narrow window. */
-@media (max-width: 1200px) {
-	html.lay-tiles.tabs-v {
-		--bt-top: var(--bt-corner-top);
-		--bt-right: var(--bt-corner-right);
-		--bt-side: none;
-		--bt-over: block;
-		--bt-under: 34px;
-		--bt-room: 8px;
-	}
-}
-body > .plugin-mount:has(.gd-dock) { display: var(--bt-over); top: var(--bt-top); right: var(--bt-right); }
-#sidebar > .plugin-mount:has(.gd-dock) { display: var(--bt-side); position: absolute; }
-#sidebar .gd-dock { position: fixed; top: var(--bt-top); right: var(--bt-right); }
-.plugin-mount:has(.bt-commit) { top: calc(var(--bt-top) + 34px); right: var(--bt-right); }
-.tn-stage > .tn-pane.pip.pip-r:not(.pip-b, .pip-expanded) { margin-top: calc(var(--bt-under) * var(--tn-zoom, 1)); }
-/* The find bar opens in that corner. */
-html:has(.tn-find:not([hidden])) body > .plugin-mount:has(.gd-dock) { display: none; }
 
 /* While a review, a file or a waiting block shows over the tab, Escape is for closing that. */
 html:has(.tn-pane:is(.glimpse, .summoned)) .plugin-mount[data-plugin="better-tern"][data-slot="overlay.panel"] { display: none; }
@@ -81,4 +42,7 @@ html.lay-tiles.dense-islands { --bt-edge: -3px; }
 	pointer-events: none;
 }
 html.lay-dock .plugin-mount:has(.bt-grip) { bottom: 66px; }
+/* No toolbar above the pane, and the widget bar below it. */
+html:not(.tabs-auto):is(.lay-rail, .lay-float.tabs-v, .lay-studio.tabs-v) .plugin-mount:has(.bt-grip) { top: 0; }
+html.tn-widgets.dense-compact:not(.lay-tiles, .lay-dock) .plugin-mount:has(.bt-grip) { bottom: 26px; }
 html:not(:has(.tn-stage > .ft.on)) .plugin-mount:has(.bt-grip), html.ft-over .plugin-mount:has(.bt-grip) { display: none; }

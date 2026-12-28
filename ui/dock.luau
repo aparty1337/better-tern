@@ -18,7 +18,7 @@ type Work = {
 
 type Play = { label: string, title: string, state: string, steady: boolean? }
 
-type Model = { git: string, work: Work?, play: Play?, row: boolean }
+type Model = { git: string, work: Work?, play: Play? }
 
 local m: Work = nil :: any
 local p: Play = nil :: any
@@ -123,9 +123,6 @@ return {
 		ui.classes("chevron", "icon")
 		ui.svg("chevron", MORE)
 		draw(ui, model)
-		if model.row then
-			ui.layer("dock", "tooltip", { trap = "none" })
-		end
 	end,
 	update = draw,
 	event = function(ui: any, ev: any)

@@ -1,4 +1,4 @@
-# The buttons cover none of Tern's in the toolbar, however long the words about an update are.
+# The buttons leave Tern's toolbar alone, also with the long words about an update in it.
 ready
 wait 500
 expect-node ".gd-dock"

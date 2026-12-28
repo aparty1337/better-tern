@@ -1,0 +1,22 @@
+# The dock stands at the end of Tern's widget bar, or in the place of the Git widget where that was put.
+ready
+expect-node "#widgetbar .gd-dock"
+shot at-the-end
+widgets set cpu better-tern/git clock
+expect-node "#widgetbar .wg[data-widget='better-tern/git']"
+wait 500
+shot placed
+click "#widgetbar .gd-dock .git"
+expect-node ".plugin-mount[data-ui='desk'] .card"
+key Escape
+wait 500
+widgets edit on
+wait 500
+shot edited
+widgets edit off
+wait 500
+widgets set
+wait 500
+shot taken-off
+click "#widgetbar .gd-dock .git"
+expect-node ".plugin-mount[data-ui='desk'] .card"

@@ -18,6 +18,15 @@ local update = require("./lib/update")
 -- How long a tab's directory has to settle before the tab moves by itself.
 local SETTLE_MS = 1000
 
+-- Moves down what Tern pins to the window's top and shortens what fills its height; what hangs from the
+-- bottom stays. All but the blocks grow with the interface's own size.
+local TOP = [[
+#sidebar, #tabbar, #widgetbar, .plugin-mount[data-plugin='better-tern'][data-slot='overlay.panel'] { margin-top: GAPpx; }
+#panel, #tn-band { margin-top: calc(GAPpx * var(--tn-zoom, 1)); }
+]]
+-- With something typed the filter stays, or tabs would be missing for no reason to be seen.
+local NO_FILTER = "#sidebar .tn-vt-find:not(:has(.has-text)) { display: none; }"
+
 local changed: { [number]: boolean } = {}
 local settle: any = nil
 
@@ -135,6 +144,10 @@ local function draw()
 		icon = "gear",
 		run = prefs.open,
 	})
+	local gap = settings.get("top_gap")
+	tern.css("top", if gap == "0" then "" else (string.gsub(TOP, "GAP", gap)))
+	tern.css("filter", if settings.get("tab_filter") then "" else NO_FILTER)
+	dock.offer()
 	add.draw()
 	dock.draw()
 	prefs.draw()
@@ -166,6 +179,7 @@ tern.on("locale", function()
 end)
 agents.find(prefs.draw)
 tern.timer(0, files.draw)
+tern.timer(0, dock.place)
 tern.timer(0, update.report)
 -- Off the start's way.
 tern.timer(20000, update.watch)
@@ -193,6 +207,7 @@ tern.timer(0, repo.refresh)
 for _, event in { "focus", "cwd", "command_finished", "agent_finished" } do
 	tern.on(event :: any, function(_ev, cx)
 		files.draw(cx)
+		dock.place(cx)
 		repo.refresh(cx)
 	end)
 end

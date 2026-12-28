@@ -75,6 +75,8 @@ end
 
 return {
 	mount = function(ui: any, model: any)
+		ui.el("spot", "", "div")
+		ui.classes("spot", "bt-spot")
 		ui.el("card", "", "div")
 		ui.classes("card", "bt-commit")
 		ui.attr("card", "role", "dialog")
@@ -98,8 +100,11 @@ return {
 		ui.bind("close", "click")
 		drawn = {}
 		draw(ui, model)
-		if model.fresh then
-			ui.layer("card", "popover", { trap = "none", focus = "subject" })
+		if model.fresh or model.in_bar then
+			ui.layer("card", "popover", { trap = "none", focus = if model.fresh then "subject" else nil })
+		end
+		if model.in_bar then
+			ui.anchor("card", "spot", { side = "below", gap = 6, margin = 8, sizing = "fit", dismiss = false })
 		end
 	end,
 	update = draw,
