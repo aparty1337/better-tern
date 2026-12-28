@@ -1,3 +1,14 @@
+[play]
+hint = "Command to run in this repository, e.g. npm run dev"
+button = "Run"
+name = "Configuration name"
+add = "Add configuration…"
+edit = "Edit configuration…"
+copy = "Copy from another project…"
+run = "Run startup script"
+stop = "Stop script"
+remove = "Remove startup script"
+
 [manifest]
 description = "One session per project, projects added in a couple of keys, and commit with push in the toolbar."
 

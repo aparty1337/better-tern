@@ -2,6 +2,7 @@
 -- The "add a project" dialog: a new repository, a folder on disk, a Git URL or a GitHub repository,
 -- opened in its own session with the coding agent picked in the dialog's foot.
 local agents = require("./agents")
+local group = require("./group")
 local process = require("./run")
 local projects = require("./projects")
 local run, reason = process.run, process.reason
@@ -190,19 +191,18 @@ end
 
 local function open_project(cx: any, root: string, with: string)
 	projects.touch(root, projects.find(root) ~= root)
-	local name, cwd = projects.name(root), projects.native(root)
-	local session = cx.session:find_session(name)
+	local cwd = projects.native(root)
+	local session, created = group.session(cx, root)
+	cx.sessions:switch(session)
 	local pane: number? = nil
-	if session then
-		cx.sessions:switch(session)
-		pane = cx.layout:new_tab({ cwd = cwd })
-	else
-		session = cx.sessions:create({ name = name, cwd = cwd }).id
+	if created then
 		for _, tab in cx.session:tabs() do
 			if tab.session == session then
 				pane = tab.pane
 			end
 		end
+	else
+		pane = cx.layout:new_tab({ cwd = cwd })
 	end
 	if pane then
 		start(pane, agents.command(with), 0)

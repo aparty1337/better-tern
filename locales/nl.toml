@@ -1,3 +1,14 @@
+[play]
+hint = "Opdracht om in deze repository uit te voeren, bijv. npm run dev"
+button = "Uitvoeren"
+name = "Naam van configuratie"
+add = "Configuratie toevoegen…"
+edit = "Configuratie bewerken…"
+copy = "Kopiëren uit een ander project…"
+run = "Startscript uitvoeren"
+stop = "Script stoppen"
+remove = "Startscript verwijderen"
+
 [manifest]
 description = "Eén sessie per project, projecten toevoegen met een paar toetsen, en commit met push in de werkbalk."
 

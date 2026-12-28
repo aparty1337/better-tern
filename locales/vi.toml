@@ -1,3 +1,14 @@
+[play]
+hint = "Lệnh để chạy trong kho lưu trữ này, ví dụ npm run dev"
+button = "Chạy"
+name = "Tên cấu hình"
+add = "Thêm cấu hình…"
+edit = "Sửa cấu hình…"
+copy = "Sao chép từ dự án khác…"
+run = "Chạy tập lệnh khởi động"
+stop = "Dừng tập lệnh"
+remove = "Xóa tập lệnh khởi động"
+
 [manifest]
 description = "Mỗi dự án một phiên, thêm dự án chỉ với vài phím, và commit kèm push ngay trên thanh công cụ."
 

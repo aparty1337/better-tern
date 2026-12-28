@@ -1,3 +1,14 @@
+[play]
+hint = "Polecenie do uruchomienia w tym repozytorium, np. npm run dev"
+button = "Uruchom"
+name = "Nazwa konfiguracji"
+add = "Dodaj konfigurację…"
+edit = "Edytuj konfigurację…"
+copy = "Kopiuj z innego projektu…"
+run = "Uruchom skrypt startowy"
+stop = "Zatrzymaj skrypt"
+remove = "Usuń skrypt startowy"
+
 [manifest]
 description = "Jedna sesja na projekt, projekty dodawane kilkoma klawiszami oraz commit z pushem na pasku narzędzi."
 

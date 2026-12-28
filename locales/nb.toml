@@ -1,3 +1,14 @@
+[play]
+hint = "Kommando å kjøre i dette repoet, f.eks. npm run dev"
+button = "Kjør"
+name = "Konfigurasjonsnavn"
+add = "Legg til konfigurasjon…"
+edit = "Rediger konfigurasjon…"
+copy = "Kopier fra et annet prosjekt…"
+run = "Kjør oppstarts-skript"
+stop = "Stopp skript"
+remove = "Fjern oppstarts-skript"
+
 [manifest]
 description = "Én økt per prosjekt, prosjekter lagt til med et par taster og commit med push i verktøylinjen."
 

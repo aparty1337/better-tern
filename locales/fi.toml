@@ -1,3 +1,14 @@
+[play]
+hint = "Komento suoritettavaksi tässä repossa, esim. npm run dev"
+button = "Suorita"
+name = "Konfiguraation nimi"
+add = "Lisää konfiguraatio…"
+edit = "Muokkaa konfiguraatiota…"
+copy = "Kopioi toisesta projektista…"
+run = "Suorita käynnistysskripti"
+stop = "Pysäytä skripti"
+remove = "Poista käynnistysskripti"
+
 [manifest]
 description = "Yksi istunto projektia kohti, projektien lisäys parilla näppäimellä sekä commit ja push työkalupalkissa."
 

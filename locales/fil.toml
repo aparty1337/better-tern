@@ -1,3 +1,14 @@
+[play]
+hint = "Command na patatakbuhin sa repository na ito, hal. npm run dev"
+button = "Patakbuhin"
+name = "Pangalan ng configuration"
+add = "Magdagdag ng configuration…"
+edit = "I-edit ang configuration…"
+copy = "Kopyahin mula sa ibang proyekto…"
+run = "Patakbuhin ang startup script"
+stop = "Ihinto ang script"
+remove = "Alisin ang startup script"
+
 [manifest]
 description = "Isang session bawat proyekto, mga proyektong naidaragdag sa ilang pindot, at commit na may push sa toolbar."
 

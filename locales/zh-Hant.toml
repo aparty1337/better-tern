@@ -1,3 +1,14 @@
+[play]
+hint = "在此儲存庫中執行的指令，例如 npm run dev"
+button = "執行"
+name = "組態名稱"
+add = "加入組態…"
+edit = "編輯組態…"
+copy = "從其他專案複製…"
+run = "執行啟動腳本"
+stop = "停止腳本"
+remove = "移除啟動腳本"
+
 [manifest]
 description = "每個專案一個工作階段，幾個按鍵即可加入專案，並可在工具列提交和推送。"
 

@@ -1,7 +1,11 @@
 --!strict
--- Moves tabs into the session of their project.
+-- Moves tabs into the session of their project. A session the plugin made for a project gives up its tabs,
+-- and so does Tern's starting one; a session made by hand keeps them. The command in the palette takes tabs
+-- from any unlocked session.
 local projects = require("./projects")
 local t = require("./text")
+
+local STARTER = "Default" -- Tern's own first session (session.rs DEFAULT_SPACE)
 
 local function first(node: any): number
 	while not node.pane do
@@ -60,27 +64,128 @@ local function leaves(node: any, into: { number }): { number }
 	return into
 end
 
--- The session a tab should move to: its focused pane's project, else its first pane's that has one.
--- nil leaves the tab, as one pane still in the session's own project does.
-local function target(cx: any, layout: any, panes: { number }, home: string): string?
-	local function name_of(pane: number): string?
-		local info = cx.session:pane(pane)
-		local root = info and projects.find(info.cwd)
-		return root and projects.name(root)
-	end
-	local name = name_of(layout.focus)
-	for _, pane in panes do
-		local at = name_of(pane)
-		if at and string.lower(at) == home then
-			return nil
+-- Whether every tab of a session lies in `root` or in no project, with at least one in it: the shape of a
+-- session an older version made for the project, which knew it only by name.
+local function fits(cx: any, root: string, tabs: { any }): boolean
+	local inside = false
+	for _, tab in tabs do
+		local layout = cx.session:layout(tab.id)
+		if not layout then
+			return false
 		end
-		name = name or at
+		for _, pane in leaves(layout.root, {}) do
+			local info = cx.session:pane(pane)
+			local at = info and projects.find(info.cwd)
+			if at then
+				if not projects.same(at, root) then
+					return false
+				end
+				inside = true
+			end
+		end
 	end
-	return name
+	return inside or #tabs == 0
+end
+
+-- Pairs a project with the session an older version made for it, then known only by name, and forgets a
+-- session that is gone. From here the session is remembered by id, so renaming it changes nothing.
+local function claim(cx: any)
+	local live: { [number]: boolean } = {}
+	for _, s in cx.session:sessions() do
+		live[s.id] = true
+	end
+	local owners: { [number]: boolean } = {}
+	local stale: { string } = {}
+	for _, project in projects.all() do
+		if project.session then
+			if live[project.session] then
+				owners[project.session] = true
+			else
+				table.insert(stale, project.root)
+			end
+		end
+	end
+	for _, root in stale do
+		projects.bind(root, nil)
+	end
+	local tabs: { [number]: { any } } = {}
+	for _, tab in cx.session:tabs() do
+		local list = tabs[tab.session]
+		if not list then
+			list = {}
+			tabs[tab.session] = list
+		end
+		table.insert(list :: { any }, tab)
+	end
+	for _, project in projects.all() do
+		if not project.session then
+			local name = string.lower(project.name)
+			for _, s in cx.session:sessions() do
+				if not owners[s.id] and string.lower(s.name) == name and fits(cx, project.root, tabs[s.id] or {}) then
+					projects.bind(project.root, s.id)
+					owners[s.id] = true
+					break
+				end
+			end
+		end
+	end
+end
+
+-- The session a project uses: the one made for it, or a new one named after it; `created` when new and
+-- still holding only the shell it opened with.
+local function session_for(cx: any, root: string): (number, boolean)
+	claim(cx)
+	local name = projects.name(root)
+	local project = projects.get(root)
+	local id = project and project.session
+	if id then
+		for _, s in cx.session:sessions() do
+			if s.id == id then
+				return s.id, false
+			end
+		end
+		projects.bind(root, nil)
+	end
+	local taken: { [string]: boolean } = {}
+	for _, s in cx.session:sessions() do
+		taken[string.lower(s.name)] = true
+	end
+	local unique, n = name, 2
+	while taken[string.lower(unique)] do
+		unique, n = `{name} {n}`, n + 1
+	end
+	local made = cx.sessions:create({ name = unique, cwd = projects.native(root) })
+	projects.bind(root, made.id)
+	return made.id, true
+end
+
+local group = {
+	session = session_for,
+}
+
+-- The project a tab should move to: its focused pane's, else its first pane's that has one. `home` is the
+-- project of the session it is in, or "" for one with none. nil leaves the tab: it has no project, or a
+-- pane in its session's own.
+local function target(cx: any, layout: any, panes: { number }, home: string): string?
+	local function root_of(pane: number): string?
+		local info = cx.session:pane(pane)
+		return info and projects.find(info.cwd)
+	end
+	local root = root_of(layout.focus)
+	for _, pane in panes do
+		local at = root_of(pane)
+		if at then
+			if home ~= "" and projects.same(at, home) then
+				return nil
+			end
+			root = root or at
+		end
+	end
+	return root
 end
 
 type Run = {
-	only: { [number]: boolean }?, -- panes whose tabs may move; nil for every tab
+	only: { [number]: boolean }?, -- panes whose tabs may move; nil for every unlocked session
 	left: { [number]: boolean }, -- sessions a tab was moved out of
 	failed: { [number]: string }, -- tabs left behind, and why
 	count: number,
@@ -100,35 +205,49 @@ end
 
 -- Moving a full window's tabs outlasts a handler's 500 ms budget, so each step moves one.
 local function step(cx: any, run: Run)
-	local homes: { [number]: string } = {}
+	claim(cx)
+	local live: { [number]: any } = {}
+	local movable: { [number]: string } = {}
+	local manual = run.only == nil
 	for _, s in cx.session:sessions() do
-		-- A locked session keeps the tabs it has.
+		live[s.id] = s
 		if not s.locked then
-			homes[s.id] = string.lower(s.name)
+			local owner = projects.owner(s.id)
+			if owner then
+				movable[s.id] = owner.root
+			elseif manual or s.name == STARTER then
+				movable[s.id] = ""
+			end
 		end
 	end
 
-	local pick, pick_name, pick_layout = nil :: any, "", nil :: any
+	local pick, pick_root, pick_name, pick_layout = nil :: any, "", "", nil :: any
 	for _, tab in cx.session:tabs() do
-		local home = homes[tab.session]
-		local layout = home and not run.failed[tab.id] and cx.session:layout(tab.id)
+		local home = movable[tab.session]
+		local layout = home ~= nil and not run.failed[tab.id] and cx.session:layout(tab.id)
 		if layout then
 			local panes = leaves(layout.root, {})
-			local name = wanted(run, panes) and target(cx, layout, panes, home)
-			if name and #layout.floats > 0 then
-				run.failed[tab.id] = t("group.floats")
-			elseif name and (not pick or string.lower(name) < string.lower(pick_name)) then
-				pick, pick_name, pick_layout = tab, name, layout
+			local root = if wanted(run, panes) then target(cx, layout, panes, home :: string) else nil
+			if root then
+				local dest = projects.session(root)
+				local at = dest and live[dest]
+				if #layout.floats > 0 then
+					run.failed[tab.id] = t("group.floats")
+				elseif not (at and at.locked) then
+					local name = projects.name(root)
+					if not pick or string.lower(name) < string.lower(pick_name) then
+						pick, pick_root, pick_name, pick_layout = tab, root, name, layout
+					end
+				end
 			end
 		end
 	end
 
 	if pick then
 		local shown = cx.session:focused()
-		local session = cx.session:find_session(pick_name)
+		local session, created = session_for(cx, pick_root)
 		local starter: number? = nil
-		if not session then
-			session = cx.sessions:create({ name = pick_name, cwd = pick.cwd }).id
+		if created then
 			-- A new session opens with a shell of its own.
 			for _, tab in cx.session:tabs() do
 				if tab.session == session then
@@ -167,7 +286,8 @@ local function step(cx: any, run: Run)
 			tabs[tab.session] = true
 		end
 		for _, s in cx.session:sessions() do
-			if run.left[s.id] and not tabs[s.id] and not s.locked then
+			-- A session made by hand is left where it is, empty or not.
+			if run.left[s.id] and not tabs[s.id] and not s.locked and (s.name == STARTER or projects.owner(s.id)) then
 				cx.sessions:close(s.id)
 			end
 		end
@@ -188,4 +308,6 @@ local function step(cx: any, run: Run)
 	end
 end
 
-return { step = step }
+group.step = step
+
+return group

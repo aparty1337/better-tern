@@ -1,3 +1,14 @@
+[play]
+hint = "Comando para executar neste repositório, p. ex. npm run dev"
+button = "Executar"
+name = "Nome da configuração"
+add = "Adicionar configuração…"
+edit = "Editar configuração…"
+copy = "Copiar de outro projeto…"
+run = "Executar script de arranque"
+stop = "Parar script"
+remove = "Remover script de arranque"
+
 [manifest]
 description = "Uma sessão por projeto, projetos adicionados em poucas teclas e commit com push na barra de ferramentas."
 

@@ -1,3 +1,14 @@
+[play]
+hint = "이 저장소에서 실행할 명령, 예: npm run dev"
+button = "실행"
+name = "구성 이름"
+add = "구성 추가…"
+edit = "구성 편집…"
+copy = "다른 프로젝트에서 복사…"
+run = "시작 스크립트 실행"
+stop = "스크립트 중지"
+remove = "시작 스크립트 제거"
+
 [manifest]
 description = "프로젝트마다 세션 하나, 몇 번의 키로 프로젝트 추가, 도구 모음에서 커밋과 푸시."
 

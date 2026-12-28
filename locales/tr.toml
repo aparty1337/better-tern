@@ -1,3 +1,14 @@
+[play]
+hint = "Bu depoda çalıştırılacak komut, ör. npm run dev"
+button = "Çalıştır"
+name = "Yapılandırma adı"
+add = "Yapılandırma ekle…"
+edit = "Yapılandırmayı düzenle…"
+copy = "Başka projeden kopyala…"
+run = "Başlangıç betiğini çalıştır"
+stop = "Betiği durdur"
+remove = "Başlangıç betiğini kaldır"
+
 [manifest]
 description = "Her proje için bir oturum, birkaç tuşla eklenen projeler ve araç çubuğunda push ile commit."
 

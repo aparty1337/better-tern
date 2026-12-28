@@ -4,6 +4,7 @@
 local commit = require("./commit")
 local desk = require("./desk")
 local form = require("./form")
+local play = require("./play")
 local projects = require("./projects")
 local repo = require("./repo")
 local settings = require("./settings")
@@ -143,6 +144,16 @@ local function dock_event(ev: any, cx: any)
 		desk.open(cx)
 	elseif ev.ev == "changes" then
 		cx:command("review_changes")
+	elseif ev.ev == "play" then
+		local r = repo.shown
+		if r then
+			play.run(cx, r.root)
+		end
+	elseif ev.ev == "playmenu" then
+		local r = repo.shown
+		if r then
+			play.menu(cx, r.root)
+		end
 	elseif ev.ev == "press" then
 		press(cx)
 	elseif ev.ev == "choose" then
@@ -154,7 +165,12 @@ local function draw_dock(r: repo.Repo?, draft: commit.Draft?)
 	local work = r and work_model(r, draft)
 	at_work = work ~= nil
 	for id, slot in DOCKS do
-		local model = { git = t("desk.command"), work = work, row = slot == "sidebar.panel" }
+		local model = {
+			git = t("desk.command"),
+			work = work,
+			play = if r then play.model(r.root) else nil,
+			row = slot == "sidebar.panel",
+		}
 		-- Whether it is mounted is Tern's to say: a handler cut off for running too long may never have got there.
 		if not pcall(tern.ui.update, id, model) then
 			tern.ui.mount(id, {

@@ -31,10 +31,22 @@
 .added { color: var(--ok-ink); font-variant-numeric: tabular-nums; }
 .removed { color: var(--bad-ink); font-variant-numeric: tabular-nums; }
 .rule { width: 1px; height: 14px; margin: 0 2px; background: var(--l2); }
-.gone, .idle > :not(.git) { display: none; }
+.gone, .idle > :not(.git):not(.play):not(.playmore):not(.runrule) { display: none; }
 .git { padding: 0 5px; }
+.play {
+	gap: 5px;
+	max-width: 210px;
+	padding: 0 6px;
+	border-radius: var(--r-chip) 0 0 var(--r-chip);
+}
+.playlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playmore {
+	padding: 0 4px;
+	border-left: 1px solid var(--l2);
+	border-radius: 0 var(--r-chip) var(--r-chip) 0;
+}
 .behind { color: var(--accent-ink); }
-.more { gap: 0; padding: 0 3px; margin-left: -4px; }
+.more { gap: 0; padding: 0 3px 0 4px; margin-left: -4px; border-left: 1px solid var(--l2); border-radius: 0 var(--r-chip) var(--r-chip) 0; }
 /* What waits turns in the arrow's place. */
 .spin {
 	width: 12px;

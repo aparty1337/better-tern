@@ -1,3 +1,14 @@
+[play]
+hint = "Comandă de rulat în acest depozit, de ex. npm run dev"
+button = "Rulează"
+name = "Numele configurației"
+add = "Adaugă configurație…"
+edit = "Editează configurația…"
+copy = "Copiază din alt proiect…"
+run = "Rulează scriptul de pornire"
+stop = "Oprește scriptul"
+remove = "Elimină scriptul de pornire"
+
 [manifest]
 description = "O sesiune per proiect, proiecte adăugate din câteva taste și commit cu push în bara de instrumente."
 

@@ -7,6 +7,7 @@ local dock = require("./lib/dock")
 local files = require("./lib/files")
 local form = require("./lib/form")
 local group = require("./lib/group")
+local play = require("./lib/play")
 local prefs = require("./lib/prefs")
 local projects = require("./lib/projects")
 local repo = require("./lib/repo")
@@ -72,6 +73,20 @@ local function draw()
 		run = desk.open,
 	})
 	tern.command({
+		id = "play",
+		title = t("play.run"),
+		icon = "play",
+		available = function()
+			return repo.shown ~= nil
+		end,
+		run = function(cx)
+			local r = repo.shown
+			if r then
+				play.run(cx, r.root)
+			end
+		end,
+	})
+	tern.command({
 		id = "commit",
 		title = form.action(settings.get("push")),
 		icon = "git-commit",
@@ -133,6 +148,7 @@ add.chosen = desk.add
 prefs.changed = draw
 update.changed = draw
 dock.settings = prefs.open
+play.changed = dock.draw
 commit.changed = function()
 	dock.draw()
 	desk.draw()
@@ -156,6 +172,9 @@ tern.timer(20000, update.watch)
 
 tern.on("agent_finished", function(ev, cx)
 	desk.agent_finished(ev.pane, cx)
+end)
+tern.on("pane_closed", function(ev, _cx)
+	play.closed(ev.pane)
 end)
 tern.on("window_start", repo.refresh)
 -- A reload runs no `window_start` in a window that had one.

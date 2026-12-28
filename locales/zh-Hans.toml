@@ -1,3 +1,14 @@
+[play]
+hint = "在此仓库中运行的命令，例如 npm run dev"
+button = "运行"
+name = "配置名称"
+add = "添加配置…"
+edit = "编辑配置…"
+copy = "从其他项目复制…"
+run = "运行启动脚本"
+stop = "停止脚本"
+remove = "移除启动脚本"
+
 [manifest]
 description = "每个项目一个会话，几个按键即可添加项目，并可在工具栏提交和推送。"
 

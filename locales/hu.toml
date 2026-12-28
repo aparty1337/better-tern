@@ -1,3 +1,14 @@
+[play]
+hint = "Parancs futtatása ebben a tárolóban, pl. npm run dev"
+button = "Futtatás"
+name = "Konfiguráció neve"
+add = "Konfiguráció hozzáadása…"
+edit = "Konfiguráció szerkesztése…"
+copy = "Másolás másik projektből…"
+run = "Indítószkript futtatása"
+stop = "Szkript leállítása"
+remove = "Indítószkript eltávolítása"
+
 [manifest]
 description = "Projektenként egy munkamenet, néhány billentyűvel hozzáadott projektek, valamint commit pushsal az eszköztáron."
 

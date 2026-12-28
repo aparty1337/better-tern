@@ -1,0 +1,63 @@
+# The play button adds a configuration, runs the selected one, and takes another from the picker.
+run "iex (gc -raw tests/repo.ps1)" done
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+expect-node ".gd-dock .play:not(.gone)"
+click ".gd-dock .play"
+wait 500
+type "dev"
+wait 300
+key Enter
+wait 500
+type "Write-Output ('BT-' + 'OK')"
+wait 300
+key Enter
+wait 500
+ready
+wait 400
+expect "BT-OK"
+expect-node ".gd-dock .play[title^='Run startup script']"
+shot dev
+ready
+click ".gd-dock .playmore"
+wait 500
+type "Add"
+wait 300
+key Enter
+wait 500
+type "build"
+wait 300
+key Enter
+wait 500
+type "Write-Output ('BT-' + 'BUILD')"
+wait 300
+key Enter
+wait 500
+ready
+click ".gd-dock .play"
+wait 500
+expect "BT-BUILD"
+ready
+shot build
+click ".gd-dock .playmore"
+wait 500
+type "Remove"
+wait 300
+key Enter
+wait 700
+expect-node ".gd-dock .play[title^='Run startup script']"
+shot removed
+click ".gd-dock .playmore"
+wait 500
+type "Remove"
+wait 300
+key Enter
+wait 700
+expect-node ".gd-dock .play[title^='Add configuration']"
+shot empty

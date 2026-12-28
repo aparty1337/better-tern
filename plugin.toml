@@ -1,8 +1,8 @@
 schema = 1
 id = "better-tern"
 name = "Better Tern"
-version = "1.4.4"
-description = "A Git panel like GitHub Desktop, commit messages written by your agent, and tabs sorted by project."
+version = "1.4.6"
+description = "A Git panel like GitHub Desktop, run configurations, commit messages written by your agent, and tabs sorted by project."
 icon = "folder"
 host = "host.luau"
 window = "window.luau"

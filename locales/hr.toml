@@ -1,3 +1,14 @@
+[play]
+hint = "Naredba za pokretanje u ovom spremištu, npr. npm run dev"
+button = "Pokreni"
+name = "Naziv konfiguracije"
+add = "Dodaj konfiguraciju…"
+edit = "Uredi konfiguraciju…"
+copy = "Kopiraj iz drugog projekta…"
+run = "Pokreni skriptu za pokretanje"
+stop = "Zaustavi skriptu"
+remove = "Ukloni skriptu za pokretanje"
+
 [manifest]
 description = "Jedna sesija po projektu, projekti dodani s par tipki i commit s pushem na alatnoj traci."
 

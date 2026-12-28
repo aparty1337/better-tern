@@ -1,3 +1,14 @@
+[play]
+hint = "Arahan untuk dijalankan dalam repositori ini, cth. npm run dev"
+button = "Jalankan"
+name = "Nama konfigurasi"
+add = "Tambah konfigurasi…"
+edit = "Sunting konfigurasi…"
+copy = "Salin dari projek lain…"
+run = "Jalankan skrip permulaan"
+stop = "Hentikan skrip"
+remove = "Buang skrip permulaan"
+
 [manifest]
 description = "Satu sesi bagi setiap projek, projek ditambah dengan beberapa kekunci, serta commit dan push pada bar alat."
 

@@ -1,3 +1,14 @@
+[play]
+hint = "Befehl, der in diesem Repository ausgeführt wird, z. B. npm run dev"
+button = "Ausführen"
+name = "Name der Konfiguration"
+add = "Konfiguration hinzufügen…"
+edit = "Konfiguration bearbeiten…"
+copy = "Aus einem anderen Projekt kopieren…"
+run = "Startskript ausführen"
+stop = "Skript beenden"
+remove = "Startskript entfernen"
+
 [manifest]
 description = "Eine Sitzung pro Projekt, neue Projekte mit wenigen Tasten und Commit mit Push in der Symbolleiste."
 

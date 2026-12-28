@@ -1,3 +1,14 @@
+[play]
+hint = "Käsk siin käivitamiseks, nt npm run dev"
+button = "Käivita"
+name = "Konfiguratsiooni nimi"
+add = "Lisa konfiguratsioon…"
+edit = "Muuda konfiguratsiooni…"
+copy = "Kopeeri teisest projektist…"
+run = "Käivita käivituskript"
+stop = "Peata kript"
+remove = "Eemalda käivituskript"
+
 [manifest]
 description = "Üks seanss projekti kohta, projektide lisamine paari klahviga ning commit koos pushiga tööriistaribal."
 

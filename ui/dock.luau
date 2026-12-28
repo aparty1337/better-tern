@@ -7,18 +7,29 @@ local DIFF = line("M3.5 2.5h6l3 3v8h-9zM8 5.8v3.4M6.3 7.5h3.4M6.3 11.3h3.4")
 local UP = line("M8 13V3.5M4.5 7 8 3.5 11.5 7")
 local DOWN = line("M8 3v9.5M4.5 9 8 12.5 11.5 9")
 local MORE = line("M5 6.5 8 9.5 11 6.5")
+local PLAY = line("M5.5 3.5v9l7-4.5z")
 
 type Work = {
 	added: string, removed: string, dirty: boolean, changes: string, behind: string?, behind_hint: string,
 	action: string, arrow: boolean, busy: boolean, hint: string, more: string, menu: { any },
 }
 
-type Model = { git: string, work: Work?, row: boolean }
+type Play = { label: string, title: string }
+
+type Model = { git: string, work: Work?, play: Play?, row: boolean }
 
 local m: Work = nil :: any
+local p: Play = nil :: any
 
 local function draw(ui: any, model: Model)
 	ui.classes("dock", if model.work then "gd-dock" else "gd-dock idle")
+	p = model.play
+	ui.classes("play", if p then "part play" else "part play gone")
+	ui.attr("play", "title", if p then p.title else "")
+	ui.classes("playmore", if p then "part playmore" else "part playmore gone")
+	ui.attr("playmore", "title", if p then p.title else "")
+	ui.text("playlabel", if p then p.label else "")
+	ui.classes("runrule", if p then "rule" else "rule gone")
 	ui.attr("git", "title", model.git)
 	ui.classes("git", "part git")
 	if not model.work then
@@ -49,6 +60,24 @@ return {
 	mount = function(ui: any, model: Model)
 		ui.el("dock", "", "div")
 		-- Not button elements: a press would take the keys from the terminal.
+		ui.el("play", "dock", "div")
+		ui.attr("play", "role", "button")
+		ui.bind("play", "click")
+		ui.bind("play", "contextmenu")
+		ui.el("playicon", "play", "span")
+		ui.classes("playicon", "icon")
+		ui.svg("playicon", PLAY)
+		ui.el("playlabel", "play", "span")
+		ui.classes("playlabel", "playlabel")
+		ui.el("playmore", "dock", "div")
+		ui.attr("playmore", "role", "button")
+		ui.bind("playmore", "click")
+		ui.bind("playmore", "contextmenu")
+		ui.el("playchev", "playmore", "span")
+		ui.classes("playchev", "icon")
+		ui.svg("playchev", MORE)
+		ui.el("runrule", "dock", "span")
+		ui.classes("runrule", "rule")
 		for _, key in { "git", "changes", "behind", "commit", "more" } do
 			if key == "changes" then
 				ui.el("rule0", "dock", "span")
@@ -95,10 +124,22 @@ return {
 			if ev.value ~= "" then
 				ui.send("dock", "choose", ev.value)
 			end
+		elseif ev.ev == "contextmenu" then
+			if (ev.key == "play" or ev.key == "playmore") and p then
+				ui.send("dock", "playmenu", "")
+			end
 		elseif ev.ev ~= "click" then
 			return
 		elseif ev.key == "git" or ev.key == "changes" then
 			ui.send("dock", ev.key, "")
+		elseif ev.key == "play" then
+			if p then
+				ui.send("dock", "play", "")
+			end
+		elseif ev.key == "playmore" then
+			if p then
+				ui.send("dock", "playmenu", "")
+			end
 		elseif m.busy then
 			return
 		elseif ev.key == "more" then

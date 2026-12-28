@@ -32,7 +32,7 @@ html.lay-tiles.tabs-v {
 	--bt-right: calc(244px + var(--bt-tool, 0px) + var(--bt-caption));
 	--bt-side: block;
 	--bt-over: none;
-	--bt-room: 300px;
+	--bt-room: 520px;
 	/* The Agent Inspector's button comes and goes among the icons. */
 	&:has(#tabbar .tn-insp-t.offered) { --bt-tool: 30px; }
 	/* Words as wide as their language makes them, about an update or a chat on its way to the cloud, stand among

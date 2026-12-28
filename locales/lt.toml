@@ -1,3 +1,14 @@
+[play]
+hint = "Komanda paleisti šiame saugykloje, pvz. npm run dev"
+button = "Vykdyti"
+name = "Konfigūracijos pavadinimas"
+add = "Pridėti konfigūraciją…"
+edit = "Redaguoti konfigūraciją…"
+copy = "Kopijuoti iš kito projekto…"
+run = "Paleisti paleisties skriptą"
+stop = "Stabdyti skriptą"
+remove = "Pašalinti paleisties skriptą"
+
 [manifest]
 description = "Po vieną seansą kiekvienam projektui, projektai pridedami keliais klavišais, o commit su push – įrankių juostoje."
 

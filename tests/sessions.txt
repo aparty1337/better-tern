@@ -1,0 +1,39 @@
+# A session made by hand keeps its tabs after cd into a project; only the plugin's own sessions give them up.
+tabs vertical
+run "iex (gc -raw tests/repo.ps1)" done
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+session new "Mine"
+wait 500
+run "cd (Join-Path $env:TEMP 'better-tern-test'); cls"
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+rename "KEEP"
+wait 300
+tab new
+wait 500
+run "cd (Join-Path $env:TEMP 'better-tern-test/work'); cls"
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+expect-node ".tn-vt .g-sp-cur .nav-row[title^='KEEP']"
+shot sessions

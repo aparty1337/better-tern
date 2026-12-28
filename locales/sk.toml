@@ -1,3 +1,14 @@
+[play]
+hint = "Príkaz na spustenie v tomto repozitári, napr. npm run dev"
+button = "Spustiť"
+name = "Názov konfigurácie"
+add = "Pridať konfiguráciu…"
+edit = "Upraviť konfiguráciu…"
+copy = "Kopírovať z iného projektu…"
+run = "Spustiť spúšťací skript"
+stop = "Zastaviť skript"
+remove = "Odstrániť spúšťací skript"
+
 [manifest]
 description = "Jedna relácia na projekt, projekty pridané pár klávesmi a commit s pushom na paneli nástrojov."
 

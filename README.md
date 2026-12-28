@@ -4,7 +4,7 @@
 
 **A few things that make [Tern](https://stencil.so/tern) nicer to work in**
 
-A Git panel like GitHub Desktop, commit messages written by your agent, tidy tabs, and all of it in your language.
+A Git panel like GitHub Desktop, run configurations, commit messages written by your agent, tidy tabs, and all of it in your language.
 
 ![Tern plugin](https://img.shields.io/badge/Tern-plugin-6d4aff?style=flat-square)
 ![43 languages](https://img.shields.io/badge/languages-43-4f5bd5?style=flat-square)
@@ -92,9 +92,17 @@ A Git panel like GitHub Desktop, commit messages written by your agent, tidy tab
 - Commit with or without a push, pull with your commits on top, undo the last commit while it isn’t pushed.
 - Pull requests with a title and a description written by the agent.
 
+**Run configurations**, from the play button left of the Git button:
+
+- The split button shows the configuration selected for the repository and starts it in a shell tab of its own; the
+  arrow opens a searchable list of the repository’s configurations.
+- Add, edit or remove a configuration, copy one from another project, and stop the one running. Configurations are
+  kept per repository in the plugin’s data, so every tab and session of the repository has them.
+
 **Projects and tabs:**
 
-- One session per project. A tab moves to its project after `cd`, and a command sorts all of them at once.
+- One session per project. A tab moves to its project after `cd`, and keeps doing so after you rename the
+  project's session. Sessions you make yourself keep their tabs. A command sorts all of them at once.
 - New project, folder on disk, Git URL or GitHub repository, opened in the agent you pick.
 - Tab titles without omp’s codes.
 
@@ -149,7 +157,7 @@ omp writes with the model of its `commit` role, or `smol` when there’s none.
 
 If something is already staged, only that starts out with a tick, otherwise every file does. New commits on the
 server show up as often as Tern’s own `git.auto_fetch_minutes` says, and your commits go on top of them. Locked sessions keep
-their tabs.
+their tabs, and so do the ones you made yourself.
 
 </details>
 

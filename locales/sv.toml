@@ -1,3 +1,14 @@
+[play]
+hint = "Kommando att köra i detta repo, t.ex. npm run dev"
+button = "Kör"
+name = "Konfigurationsnamn"
+add = "Lägg till konfiguration…"
+edit = "Redigera konfiguration…"
+copy = "Kopiera från ett annat projekt…"
+run = "Kör startskript"
+stop = "Stoppa skript"
+remove = "Ta bort startskript"
+
 [manifest]
 description = "En session per projekt, projekt som läggs till med ett par tangenter och commit med push i verktygsfältet."
 

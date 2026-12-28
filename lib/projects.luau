@@ -2,8 +2,9 @@
 -- Which project a directory belongs to, and the projects seen so far, newest first.
 export type Project = {
 	root: string,
-	name: string, -- its session's
+	name: string, -- the session it starts with
 	manual: boolean?, -- opened by hand, so it counts without being a repository
+	session: number?, -- the session the plugin made for it, whatever the user renames it to
 }
 
 local WINDOWS = tern.runtime.os == "windows"
@@ -49,6 +50,46 @@ local function index_of(list: { Project }, root: string): number?
 		end
 	end
 	return nil
+end
+
+function projects.get(root: string): Project?
+	local list = projects.all()
+	local at = index_of(list, root)
+	return at and list[at]
+end
+
+-- The session remembered for the project, if it was made for it.
+function projects.session(root: string): number?
+	local project = projects.get(root)
+	return project and project.session
+end
+
+-- The project whose session this is.
+function projects.owner(id: number): Project?
+	for _, project in projects.all() do
+		if project.session == id then
+			return project
+		end
+	end
+	return nil
+end
+
+-- Remembers `id` as the project's session, or forgets it with `nil`.
+function projects.bind(root: string, id: number?)
+	local list = projects.all()
+	local at = index_of(list, root)
+	if not at then
+		if not id then
+			return
+		end
+		projects.name(root)
+		list = projects.all()
+		at = index_of(list, root) :: number
+	end
+	if list[at].session ~= id then
+		list[at].session = id
+		tern.kv.set("projects", list)
+	end
 end
 
 -- The outermost repository holding `path`, so vendored clones and submodules stay in their project.
