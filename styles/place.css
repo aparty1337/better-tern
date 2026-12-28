@@ -71,6 +71,22 @@ html:not(.tn-widgets, .tn-phone, .tn-quick) {
 }
 .tn-stage > .tn-pane.pip.pip-r:not(.pip-b, .pip-expanded) { margin-top: calc(var(--bt-under, 0px) * var(--tn-zoom, 1)); }
 
+/* The colors of projects (`lib/dots.luau`), once around the circle: those Tern has for tabs, and some between. */
+html {
+	--bt-dot-1: var(--data-5);
+	--bt-dot-2: var(--data-2);
+	--bt-dot-3: var(--data-6);
+	--bt-dot-4: color-mix(in oklch, var(--data-6), var(--data-1));
+	--bt-dot-5: var(--data-1);
+	--bt-dot-6: var(--data-4);
+	--bt-dot-7: color-mix(in oklch, var(--data-4), var(--data-0));
+	--bt-dot-8: var(--data-0);
+	--bt-dot-9: color-mix(in oklch, var(--data-0), var(--data-7));
+	--bt-dot-10: var(--data-7);
+	--bt-dot-11: var(--data-3);
+	--bt-dot-12: color-mix(in oklch, var(--data-3), var(--data-5));
+}
+
 /* While a review, a file or a waiting block shows over the tab, Escape is for closing that. */
 html:has(.tn-pane:is(.glimpse, .summoned)) .plugin-mount[data-plugin="better-tern"][data-slot="overlay.panel"] { display: none; }
 

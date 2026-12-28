@@ -1,0 +1,30 @@
+# Projects have no colors until the setting is on. Then the one of the session shown can be picked in the settings,
+# which stay open, and it is still picked when they are opened again.
+tabs vertical
+size 1500 860
+run "iex (gc -raw tests/repo.ps1)" done
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+plugins run plugin.better-tern.settings
+wait 500
+expect-node "[data-ui='settings']:not(:has(.colors))"
+click "[data-ui='settings'] [aria-label='A color for each project']"
+wait 500
+expect-node "[data-ui='settings'] .colors > [aria-checked='true']"
+click "[data-ui='settings'] .colors > :nth-child(9)"
+wait 300
+expect-node "[data-ui='settings'] .colors > :nth-child(9)[aria-checked='true']"
+click "[data-ui='settings'] .colors > :nth-child(2)"
+wait 300
+expect-node "[data-ui='settings'] .colors > :nth-child(2)[aria-checked='true']"
+shot picked
+key Escape
+wait 500
+expect-node "html:not(:has([data-ui='settings']))"
+plugins run plugin.better-tern.settings
+wait 500
+expect-node "[data-ui='settings'] .colors > :nth-child(2)[aria-checked='true']"

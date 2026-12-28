@@ -7,10 +7,17 @@ export type Project = {
 	-- By window: the session the plugin made for it there, whatever the user renames it to.
 	sessions: { [string]: number }?,
 	session: number?, -- the same as 1.4.6 kept it, for whichever window came last
+	color: number?, -- of its dot
 }
 
 local WINDOWS = tern.runtime.os == "windows"
-local projects = {}
+-- How many colors dots come in (`styles/place.css`), and how far apart in that circle of hues the next one to try
+-- lies, which gets to all of them.
+local COLORS, STEP = 12, 5
+
+local projects = {
+	COLORS = COLORS,
+}
 
 function projects.normal(path: string): string
 	local clean = if WINDOWS then string.gsub(path, "\\", "/") else path
@@ -187,6 +194,44 @@ function projects.name(root: string): string
 	table.insert(list, { root = root, name = name })
 	tern.kv.set("projects", list)
 	return name
+end
+
+-- The color of its dot, which it keeps: the one the folder's name asks for, so that it is alike on every computer,
+-- or the next if other projects have that. `open` are the projects it is seen among; they count first.
+function projects.color(root: string, open: { string }): number
+	local list = projects.all()
+	local project = list[index_of(list, root) :: number]
+	if project.color then
+		return project.color
+	end
+	local seen: { [string]: boolean }, taken = {}, table.create(COLORS, 0)
+	for _, other in open do
+		seen[key(other)] = true
+	end
+	for _, other in list do
+		if other.color then
+			taken[other.color] += if seen[key(other.root)] then #list + 1 else 1
+		end
+	end
+	local wish = 0
+	for _, byte in { string.byte(string.lower(projects.base(root)), 1, -1) } do
+		wish = (wish * 31 + byte) % 2 ^ 32
+	end
+	local best = wish % COLORS + 1
+	for n = 1, COLORS - 1 do
+		local color = (wish + n * STEP) % COLORS + 1
+		if taken[color] < taken[best] then
+			best = color
+		end
+	end
+	projects.paint(root, best)
+	return best
+end
+
+function projects.paint(root: string, color: number)
+	local list = projects.all()
+	list[index_of(list, root) :: number].color = color
+	tern.kv.set("projects", list)
 end
 
 -- Puts the project first in the list.

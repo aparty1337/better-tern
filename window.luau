@@ -4,6 +4,7 @@ local agents = require("./lib/agents")
 local commit = require("./lib/commit")
 local desk = require("./lib/desk")
 local dock = require("./lib/dock")
+local dots = require("./lib/dots")
 local files = require("./lib/files")
 local form = require("./lib/form")
 local group = require("./lib/group")
@@ -152,6 +153,11 @@ local function draw()
 	add.draw()
 	dock.draw()
 	prefs.draw()
+	-- The color to choose in the settings shows up with the dots.
+	tern.timer(0, function(cx)
+		dots.draw(cx)
+		prefs.draw()
+	end)
 end
 
 add.settings = prefs.open
@@ -201,6 +207,11 @@ tern.timer(0, play.adopt)
 tern.on("window_start", function()
 	tern.timer(1000, play.adopt)
 end)
+for _, event in { "tab_created", "tab_closed", "session_ended" } do
+	tern.on(event :: any, function(_ev, cx)
+		dots.draw(cx)
+	end)
+end
 tern.on("window_start", repo.refresh)
 -- A reload runs no `window_start` in a window that had one.
 tern.timer(0, repo.refresh)

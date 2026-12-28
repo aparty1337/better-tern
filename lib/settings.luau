@@ -4,6 +4,7 @@ local DEFAULTS: { [string]: any } = {
 	agent = "omp", -- opens a new project
 	agy_free = true, -- agy acts without asking
 	group = true, -- tabs move to their project by themselves
+	dots = false, -- sessions made for a project have a dot in its color
 	writer = "tab", -- of a message left empty: the tab's agent, or always the one named
 	language = "log", -- of a written message: that of the recent commits, or a language tag
 	conventional = false, -- written messages follow Conventional Commits, whatever the recent ones do

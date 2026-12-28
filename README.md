@@ -110,6 +110,8 @@ A Git panel like GitHub Desktop, run configurations, commit messages written by 
 - One session per project. A tab moves to its project after `cd`, and keeps doing so after you rename the
   project's session. Sessions you make yourself keep their tabs. A command sorts all of them at once.
 - New project, folder on disk, Git URL or GitHub repository, opened in the agent you pick.
+- A dot in a color of its own beside each project’s session, if you turn that on. The project keeps its color, and you
+  can pick another.
 - Tab titles without omp’s codes.
 
 **And the rest:**
@@ -150,6 +152,7 @@ either way.
 | Agent for new projects | omp |
 | Run agy without asking for permission | on |
 | Sort tabs into projects automatically | on |
+| A color for each project | off |
 | Who writes a message left empty | the tab’s agent, or omp without one |
 | Commit message language | as in recent commits |
 | Conventional Commits | off |

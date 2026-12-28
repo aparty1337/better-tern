@@ -13,8 +13,18 @@ local function draw_row(ui: any, section: string, row: any)
 		ui.classes(id .. ":t", "text")
 		ui.el(id .. ":l", id .. ":t", "div")
 		ui.el(id .. ":h", id .. ":t", "div")
-		ui.el(control, id, "button")
-		if row.on ~= nil then
+		ui.el(control, id, if row.colors then "div" else "button")
+		if row.colors then
+			ui.classes(control, "colors")
+			ui.attr(control, "role", "radiogroup")
+			for n = 1, row.colors do
+				local color = `{id}:{n}`
+				ui.el(color, control, "button")
+				ui.attr(color, "role", "radio")
+				ui.attr(color, "aria-label", tostring(n))
+				ui.bind(color, "click")
+			end
+		elseif row.on ~= nil then
 			ui.attr(control, "role", "switch")
 			ui.el(id .. ":k", control, "span")
 			ui.classes(id .. ":k", "knob")
@@ -28,14 +38,21 @@ local function draw_row(ui: any, section: string, row: any)
 				ui.icon(id .. ":i", row.icon)
 			end
 		end
-		ui.bind(control, "click")
+		if not row.colors then
+			ui.bind(control, "click")
+		end
 	end
 	rows[id] = row
 	ui.text(id .. ":l", row.label)
 	ui.text(id .. ":h", row.hint or "")
 	ui.classes(id .. ":h", if row.hint then "hint" else "gone")
 	ui.attr(control, "aria-label", row.label)
-	if row.on ~= nil then
+	if row.colors then
+		for n = 1, row.colors do
+			ui.attr(`{id}:{n}`, "aria-checked", tostring(tostring(n) == row.value))
+		end
+		return
+	elseif row.on ~= nil then
 		ui.classes(control, if row.on then "switch on" else "switch")
 		ui.attr(control, "aria-checked", tostring(row.on))
 		return
@@ -117,6 +134,7 @@ return {
 	update = draw,
 	event = function(ui: any, ev: any)
 		local row = rows[string.match(ev.key, "^(.+):c$") or ""]
+		local colored, color = string.match(ev.key, "^(.+):(%d+)$")
 		if ev.ev == "menu" then
 			if row and ev.value ~= "" then
 				ui.send(row.id, "choose", ev.value)
@@ -127,6 +145,8 @@ return {
 			return
 		elseif ev.key == "close" then
 			ui.send("card", "close", "")
+		elseif color then
+			ui.send(colored, "choose", color)
 		elseif row and row.on ~= nil then
 			ui.send(row.id, "switch", tostring(not row.on))
 		elseif row and row.options then

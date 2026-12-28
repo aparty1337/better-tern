@@ -1,6 +1,7 @@
 --!strict
 -- The settings dialog.
 local agents = require("./agents")
+local dots = require("./dots")
 local files = require("./files")
 local languages = require("./languages")
 local projects = require("./projects")
@@ -12,13 +13,14 @@ local t = require("./text")
 local DIALOG = "settings"
 local GAPS = { 0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48 } -- at the window's top, in px
 
--- `on` makes a row a switch, `options` a menu; one with neither asks outside the dialog, or, without an icon,
--- has a plain button: `main` for what stands out, `off` while it can't be pressed.
+-- `on` makes a row a switch, `options` a menu, `colors` as many dots to choose from; one with none of them asks
+-- outside the dialog, or, without an icon, has a plain button: `main` for what stands out, `off` while it can't be
+-- pressed.
 type Option = { id: string, label: string }
 type Row = {
 	id: string, label: string, hint: string?,
 	on: boolean?, value: string?, options: { Option }?, icon: string?,
-	main: boolean?, off: boolean?,
+	main: boolean?, off: boolean?, colors: number?,
 }
 
 local opened = false
@@ -88,6 +90,14 @@ local function model(): any
 		table.insert(opening, switch("agy_free"))
 	end
 	table.insert(opening, switch("group"))
+	table.insert(opening, switch("dots"))
+	local shown = if settings.get("dots") and dots.root then projects.get(dots.root) else nil
+	if shown and shown.color then
+		table.insert(opening, {
+			id = "dot", label = t("settings.dot", { name = shown.name }), value = tostring(shown.color),
+			colors = projects.COLORS,
+		})
+	end
 	local pane: { Row } = {
 		{ id = "files_right", label = t("settings.files_right"), on = settings.get("files_right") },
 	}
@@ -162,7 +172,13 @@ function prefs.open(cx: any)
 		slot = "overlay.modal",
 		model = model(),
 		event = function(ev, cx)
-			if ev.ev == "choose" then
+			if ev.ev == "choose" and ev.key == "dot" then
+				if dots.root then
+					projects.paint(dots.root, tonumber(ev.value) :: number)
+					dots.draw(cx, true)
+				end
+				prefs.draw()
+			elseif ev.ev == "choose" then
 				settings.set(ev.key, ev.value)
 				prefs.changed()
 			elseif ev.ev == "switch" then

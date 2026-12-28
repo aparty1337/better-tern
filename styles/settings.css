@@ -79,5 +79,29 @@
 }
 .switch.on { justify-content: flex-end; background: var(--accent); }
 .knob { width: 18px; height: 18px; border-radius: 9px; background: #fff; }
-.choice:focus-visible, .switch:focus-visible, .close:focus-visible { box-shadow: 0 0 0 2px var(--accent-ring); }
+.colors { display: flex; flex: none; gap: 4px; }
+.colors > button {
+	width: 20px;
+	height: 20px;
+	padding: 4px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 50%;
+	background: var(--dot) content-box;
+}
+.colors > button:hover { padding: 3px; }
+.colors > [aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--dot); padding: 5px; }
+.colors > :nth-child(1) { --dot: var(--bt-dot-1); }
+.colors > :nth-child(2) { --dot: var(--bt-dot-2); }
+.colors > :nth-child(3) { --dot: var(--bt-dot-3); }
+.colors > :nth-child(4) { --dot: var(--bt-dot-4); }
+.colors > :nth-child(5) { --dot: var(--bt-dot-5); }
+.colors > :nth-child(6) { --dot: var(--bt-dot-6); }
+.colors > :nth-child(7) { --dot: var(--bt-dot-7); }
+.colors > :nth-child(8) { --dot: var(--bt-dot-8); }
+.colors > :nth-child(9) { --dot: var(--bt-dot-9); }
+.colors > :nth-child(10) { --dot: var(--bt-dot-10); }
+.colors > :nth-child(11) { --dot: var(--bt-dot-11); }
+.colors > :nth-child(12) { --dot: var(--bt-dot-12); }
+.choice:focus-visible, .switch:focus-visible, .close:focus-visible, .colors > button:focus-visible { box-shadow: 0 0 0 2px var(--accent-ring); }
 .gone { display: none; }
