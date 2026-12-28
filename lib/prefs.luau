@@ -10,6 +10,7 @@ local writer = require("./writer")
 local t = require("./text")
 
 local DIALOG = "settings"
+local GAPS = { 0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48 } -- at the window's top, in px
 
 -- `on` makes a row a switch, `options` a menu; one with neither asks outside the dialog, or, without an icon,
 -- has a plain button: `main` for what stands out, `off` while it can't be pressed.
@@ -74,6 +75,11 @@ local function model(): any
 	local writers: { Option } = writer.options(settings.get("writer"))
 	table.insert(writers, 1, { id = "tab", label = t("settings.writer_tab") })
 
+	local gaps: { Option } = {}
+	for _, px in GAPS do
+		table.insert(gaps, { id = tostring(px), label = `{px} px` })
+	end
+
 	local opening: { Row } = {
 		{ id = "place", label = t("settings.place"), value = projects.native(projects.place()), icon = "folder" },
 		choice("agent", openers),
@@ -108,6 +114,17 @@ local function model(): any
 				},
 			},
 			{ id = "files", title = t("settings.files"), rows = pane },
+			{
+				id = "window",
+				title = "Tern",
+				rows = {
+					{
+						id = "top_gap", label = t("settings.top_gap"),
+						value = settings.get("top_gap"), options = gaps, icon = "chev",
+					},
+					{ id = "tab_filter", label = t("settings.tab_filter"), on = settings.get("tab_filter") },
+				},
+			},
 			{ id = "news", title = t("settings.news"), rows = { update.row(), switch("updates") } },
 		},
 	}

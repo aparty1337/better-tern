@@ -111,6 +111,7 @@ A Git panel like GitHub Desktop, run configurations, commit messages written by 
 **And the rest:**
 
 - The Files pane on the right, with a border you can drag.
+- A gap at the top of the window, as wide as you like, and no tab filter below the tabs if you don’t need it.
 - agy without permission prompts, if you want that.
 - Updates from inside Tern.
 
@@ -153,6 +154,8 @@ either way.
 | Push right after a commit | on |
 | Ask before discarding changes | on |
 | Files pane on the right | off |
+| Gap at the top of the window | none |
+| Show the tab filter | on |
 | Look for new versions | on |
 
 omp writes with the model of its `commit` role, or `smol` when there’s none.
