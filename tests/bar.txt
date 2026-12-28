@@ -1,5 +1,8 @@
-# The buttons leave Tern's toolbar alone, also with the long words about an update in it.
+# The buttons cover none of Tern's in the toolbar, however long the words about an update are.
 ready
+tabs vertical
+style tiles
+size 1500 860
 wait 500
 expect-node ".gd-dock"
 update ready

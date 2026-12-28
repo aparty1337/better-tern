@@ -43,7 +43,7 @@ A Git panel like GitHub Desktop, run configurations, commit messages written by 
 <td width="50%" valign="top">
 <img src="docs/commit.webp" alt="The commit button, a message written by the agent, the files to tick and the push notification">
 <h3>Commits</h3>
-<p>Tick the files, then commit and push from the widget bar. Leave the message empty and the agent in that tab writes one. Don’t like it? Have it rewritten, by another agent if you want.</p>
+<p>Tick the files, then commit and push from the toolbar or the widget bar. Leave the message empty and the agent in that tab writes one. Don’t like it? Have it rewritten, by another agent if you want.</p>
 </td>
 <td width="50%" valign="top">
 <img src="docs/projects.webp" alt="The dialog for adding a project">
@@ -84,13 +84,14 @@ A Git panel like GitHub Desktop, run configurations, commit messages written by 
   it in the file manager, open it in Visual Studio Code or its default program.
 - Drag the borders of the columns to resize them, double-click to reset.
 
-**Commits**, from the widget bar:
+**Commits**, from the toolbar or the widget bar:
 
 - Messages by omp, agy, Claude, Codex or Kimi, in the language you choose, with Conventional Commits and details if you
   like. Rewrite one as often as you want.
 - Choose the files. What you leave out stays out of what the agent reads too.
-- The buttons stand at the end of Tern’s widget bar, clear of the blocks in every layout. To have them elsewhere in
-  it, add **Git** in **Edit widgets…** and drag it where you like.
+- The buttons never cover a block. In Tiles with the tabs at the side they’re in the toolbar, unless you turn that off
+  or the window is narrow, everywhere else at the end of Tern’s widget bar. To have them elsewhere in the bar, add
+  **Git** in **Edit widgets…** and drag it where you like. With the bar hidden they float in the corner.
 - Commit with or without a push, pull with your commits on top, undo the last commit while it isn’t pushed.
 - Pull requests with a title and a description written by the agent.
 
@@ -157,6 +158,7 @@ either way.
 | Push right after a commit | on |
 | Ask before discarding changes | on |
 | Files pane on the right | off |
+| Git buttons in the toolbar, in Tiles with the tabs at the side | on |
 | Gap at the top of the window | none |
 | Show the tab filter | on |
 | Look for new versions | on |

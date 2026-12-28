@@ -118,6 +118,7 @@ local function model(): any
 				id = "window",
 				title = "Tern",
 				rows = {
+					switch("toolbar"),
 					{
 						id = "top_gap", label = t("settings.top_gap"),
 						value = settings.get("top_gap"), options = gaps, icon = "chev",

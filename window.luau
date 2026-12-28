@@ -21,6 +21,7 @@ local SETTLE_MS = 1000
 -- Moves down what Tern pins to the window's top and shortens what fills its height; what hangs from the
 -- bottom stays. All but the blocks grow with the interface's own size.
 local TOP = [[
+html { --bt-gap: GAPpx; }
 #sidebar, #tabbar, #widgetbar, .plugin-mount[data-plugin='better-tern'][data-slot='overlay.panel'] { margin-top: GAPpx; }
 #panel, #tn-band { margin-top: calc(GAPpx * var(--tn-zoom, 1)); }
 ]]
@@ -179,7 +180,6 @@ tern.on("locale", function()
 end)
 agents.find(prefs.draw)
 tern.timer(0, files.draw)
-tern.timer(0, dock.place)
 tern.timer(0, update.report)
 -- Off the start's way.
 tern.timer(20000, update.watch)
@@ -207,7 +207,6 @@ tern.timer(0, repo.refresh)
 for _, event in { "focus", "cwd", "command_finished", "agent_finished" } do
 	tern.on(event :: any, function(_ev, cx)
 		files.draw(cx)
-		dock.place(cx)
 		repo.refresh(cx)
 	end)
 end

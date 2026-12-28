@@ -12,6 +12,7 @@ local DEFAULTS: { [string]: any } = {
 	push = true, -- after each commit
 	ask_discard = true, -- before files go back to the last commit
 	files_right = false, -- the Files pane's side
+	toolbar = true, -- the Git buttons stand in Tern's toolbar where it has room, not in its widget bar
 	top_gap = "0", -- px left free at the window's top, a menu's choice
 	tab_filter = true, -- the field below the tabs at the side
 	updates = true, -- asks GitHub for a newer version once a day

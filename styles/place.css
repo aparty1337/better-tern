@@ -3,27 +3,73 @@
 
 /* The dock stands in Tern's widget bar, which no layout lets cover a block: at its end, or in the place of the
    Git widget where the user put that. Tern mounts it at the row's end, so what comes after the widget goes
-   behind it. While the bar is edited, the widget itself is seen. */
-#widgetbar .plugin-mount:has(.gd-dock) { flex: none; order: 2; margin-left: auto; }
+   behind it. While the bar is edited, the widget itself is seen.
+   Two places lie outside of the bar: the blocks' corner, below, and the toolbar in Tiles (`lib/dock.luau`), whose
+   `--bt-tb-…` go before all others. Both count in the interface's own px, which its zoom scales. */
+html {
+	--bt-stand: var(--bt-tb-stand, sticky);
+	--bt-size: var(--bt-tb-size, 22px);
+	--bt-spot: var(--bt-tb-spot, 0px); /* the width of what the card is anchored to */
+	--bt-back: var(--bt-tb-back, -18px); /* the gap each look of the bar puts after that, taken back */
+	--bt-top: var(--bt-tb-top, auto);
+	--bt-right: var(--bt-tb-right, 0px);
+	--bt-clip: var(--bt-tb-clip, hidden);
+}
+html:is(.tn-wl-pills, .tn-wl-outline) { --bt-back: var(--bt-tb-back, -6px); }
+html.tn-wl-divided { --bt-back: var(--bt-tb-back, -21px); }
+/* These blocks reach a little into the bar, up to where its own widgets begin. */
+html.lay-tiles.dense-islands { --bt-size: var(--bt-tb-size, 20px); }
+#widgetbar .plugin-mount:has(.gd-dock) {
+	display: var(--bt-show, block);
+	position: var(--bt-stand);
+	top: var(--bt-top);
+	right: var(--bt-right);
+	z-index: 1;
+	flex: none;
+	order: 2;
+	margin-left: auto;
+}
+/* In a narrow window the widgets go under the dock, which stays whole. */
+#widgetbar:not(.editing) .wg-row:has(.gd-dock) { overflow: var(--bt-clip); }
 #widgetbar.editing .plugin-mount:is(:has(.gd-dock), :has(.bt-commit)) { display: none; }
 #widgetbar:not(.editing) .wg[data-widget='better-tern/git'] { display: none; }
 #widgetbar .wg[data-widget='better-tern/git'] ~ .plugin-mount:has(.gd-dock) { margin-left: 0; }
 #widgetbar .wg[data-widget='better-tern/git'] ~ .wg { order: 3; }
-/* These blocks reach a little into the bar, up to where its own widgets begin. */
-html.lay-tiles.dense-islands #widgetbar .gd-dock { height: 20px; }
-html.lay-tiles.dense-islands #widgetbar .gd-dock .part { height: 16px; }
-/* The card's mount is an empty spot at the dock's left edge, which the card is anchored to. It takes back the
-   gap each look of the bar puts after it. */
-#widgetbar .plugin-mount:has(.bt-commit) { flex: none; order: 1; width: 0; height: 22px; margin: 0 -18px 0 auto; }
-html:is(.tn-wl-pills, .tn-wl-outline) #widgetbar .plugin-mount:has(.bt-commit) { margin-right: -6px; }
-html.tn-wl-divided #widgetbar .plugin-mount:has(.bt-commit) { margin-right: -21px; }
+/* The card's mount is an empty spot at the dock's left edge, which the card is anchored to. Outside of the bar it
+   is as wide as the card and ends where the dock does. */
+#widgetbar .plugin-mount:has(.bt-commit) {
+	position: var(--bt-stand);
+	top: var(--bt-top);
+	right: var(--bt-right);
+	flex: none;
+	order: 1;
+	width: var(--bt-spot);
+	height: var(--bt-size);
+	margin: 0 var(--bt-back) 0 auto;
+	pointer-events: none;
+}
 #widgetbar .wg[data-widget='better-tern/git'] ~ .plugin-mount:has(.bt-commit) { margin-left: 0; }
 #widgetbar:has(.bt-commit) .plugin-mount:has(.gd-dock) { margin-left: 0; }
-#widgetbar .bt-spot { height: 22px; }
-/* With the bar put away the card floats at the slot's own place, clear of what stands on the right. */
-.plugin-mount[data-slot='overlay.panel']:has(.bt-commit) {
-	right: calc(12px + (var(--bt-files, 0px) + var(--bt-inspector, 0px)) / var(--tn-zoom, 1));
+#widgetbar .bt-spot { height: var(--bt-size); }
+#widgetbar .bt-commit { pointer-events: auto; }
+
+/* With the bar put away the dock floats in the corner of the blocks, below the header of the one there. */
+html:not(.tn-widgets, .tn-phone, .tn-quick) {
+	--bt-stand: fixed;
+	--bt-size: 28px;
+	--bt-spot: 480px;
+	--bt-back: 0px;
+	--bt-clip: visible;
+	--bt-top: var(--bt-tb-top, calc(var(--tn-bar, 38px) / var(--tn-zoom, 1) + var(--bt-head, 0px) + 10px + var(--bt-gap, 0px)));
+	--bt-right: var(--bt-tb-right, calc(12px + (var(--bt-files, 0px) + var(--bt-inspector, 0px)) / var(--tn-zoom, 1)));
+	--bt-under: var(--bt-tb-under, 34px); /* what it covers of a picture in picture there */
+	&:has(.tn-stage > .tn-pane:is(.headed, .pip-expanded)) { --bt-head: 32px; }
+	/* The find bar opens there. */
+	&:has(.tn-find:not([hidden])) { --bt-show: var(--bt-tb-show, none); }
+	#widgetbar { display: block; position: fixed; z-index: 30; }
+	#widgetbar .wg-row > :not(.plugin-mount) { display: none; }
 }
+.tn-stage > .tn-pane.pip.pip-r:not(.pip-b, .pip-expanded) { margin-top: calc(var(--bt-under, 0px) * var(--tn-zoom, 1)); }
 
 /* While a review, a file or a waiting block shows over the tab, Escape is for closing that. */
 html:has(.tn-pane:is(.glimpse, .summoned)) .plugin-mount[data-plugin="better-tern"][data-slot="overlay.panel"] { display: none; }

@@ -1,0 +1,56 @@
+# The dock is whole and answers wherever it stands: in the toolbar, in the widget bar beside more widgets than a
+# narrow window has room for, and in the corner once the bar is put away.
+ready
+run "iex (gc -raw tests/repo.ps1)" done
+run "put one.txt new"
+run "sleep 1"
+wait 300
+run "sleep 1"
+wait 300
+run "cls; sleep 1"
+wait 300
+tabs vertical
+style tiles
+size 1500 860
+wait 500
+click ".gd-dock [title='Branch trunk']"
+expect-node ".bt-commit"
+wait 700
+shot toolbar
+key Escape
+wait 500
+expect-node "html:not(:has(.bt-commit))"
+widgets set cpu memory network clock
+size 800 860
+wait 500
+click ".gd-dock [title='Branch trunk']"
+expect-node ".bt-commit"
+wait 700
+shot narrow
+key Escape
+wait 500
+expect-node "html:not(:has(.bt-commit))"
+plugins run toggle_widget_bar
+wait 500
+expect-node "html:not(.tn-widgets)"
+click ".gd-dock [title='Branch trunk']"
+expect-node ".bt-commit"
+wait 700
+shot put-away
+key Escape
+wait 500
+size 1500 860
+style rail
+wait 500
+click ".gd-dock .git"
+expect-node ".plugin-mount[data-ui='desk'] .card"
+key Escape
+wait 500
+# The keys still bring the bar back, also with nothing but the dock in it.
+widgets set
+wait 500
+plugins run toggle_widget_bar
+wait 500
+expect-node "html.tn-widgets"
+click ".gd-dock .git"
+expect-node ".plugin-mount[data-ui='desk'] .card"

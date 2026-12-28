@@ -1,6 +1,6 @@
 --!strict
--- The Git tab's button, the changed lines and the commit button in Tern's widget bar, the latter's menu, and
--- the card beside it where a message is written.
+-- The Git tab's button, the changed lines and the commit button in Tern's widget bar or toolbar, the latter's
+-- menu, and the card beside it where a message is written.
 local commit = require("./commit")
 local desk = require("./desk")
 local form = require("./form")
@@ -15,12 +15,49 @@ local writer = require("./writer")
 local DOCK = "dock"
 local MOST_FILES = 100 -- in the card's list; the rest is only counted
 
+-- In Tiles with the tabs at the side Tern's toolbar has room before its icons, unless the window is narrow. The
+-- dock then leaves the widget bar for it (`styles/place.css`), if the user didn't put the Git widget there. Tern
+-- knows no `min-width` in a media query, so a narrow window makes `--bt-wide` invalid, and with it all that names it.
+local TOOLBAR = [[
+html { --bt-wide: ; }
+@media (max-width: 1200px) { html { --bt-wide: initial; } }
+html.lay-tiles.tabs-v:not(:has(#widgetbar.editing, #widgetbar .wg[data-widget='better-tern/git'])) {
+	--bt-tb-stand: var(--bt-wide) fixed;
+	--bt-tb-show: var(--bt-wide) block;
+	--bt-tb-size: var(--bt-wide) 28px;
+	--bt-tb-spot: var(--bt-wide) 480px;
+	--bt-tb-back: var(--bt-wide) 0px;
+	--bt-tb-top: var(--bt-wide) calc((var(--tn-bar) / var(--tn-zoom, 1) - 28px) / 2 + var(--bt-gap, 0px));
+	--bt-tb-right: var(--bt-wide) calc(244px + var(--bt-tool, 0px) + var(--bt-caption, 12px));
+	--bt-tb-under: var(--bt-wide) 0px;
+	--bt-tb-clip: var(--bt-wide) visible;
+	--bt-tb-room: var(--bt-wide) 520px;
+	--bt-tb-strip: var(--bt-wide) 0px;
+	--bt-tb-foot: var(--bt-wide) var(--tn-card-in);
+	/* The window's own minimize, maximize and close buttons. */
+	&.csd { --bt-caption: calc(112px / var(--tn-zoom, 1)); }
+	/* The Agent Inspector's button comes and goes among the icons. */
+	&:has(#tabbar .tn-insp-t.offered) { --bt-tool: 30px; }
+	/* Words as wide as their language makes them, about an update or a chat on its way to the cloud, stand among the
+	   icons too: they go to the row's start, and give way when it gets tight. */
+	#tabbar .tb-in > :is(.tb-tools, .tn-ib-badge) { order: 2; }
+	#tabbar .tb-in > .tb-sp { order: 1; min-width: var(--bt-tb-room, 8px); }
+	#tabbar .tb-in > :is(.tn-up, .tn-kick) { flex: 0 1 auto; min-width: 31px; margin-left: 6px; }
+	#tabbar .tb-in > :is(.tn-up, .tn-kick) > .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	/* Without a widget in it the bar takes no room. */
+	&.tn-widgets:not(:has(#widgetbar .wg)) {
+		--bt-strip: var(--bt-tb-strip, calc(26px * var(--tn-zoom, 1) + var(--tn-wg-lift, 0px)));
+		.tn-stage { bottom: calc(var(--bt-strip) + var(--tn-inset) - var(--tn-card-in)); }
+		&:not(.ft-over) .tn-stage > .ft { bottom: var(--bt-tb-foot, calc(var(--tn-card-in) - var(--bt-strip) - var(--tn-inset))); }
+	}
+}
+]]
+
 local dock = {
 	settings = (nil :: any) :: (cx: any) -> (), -- opens the settings; the window's part
 }
 
 local at_work = false -- whether the button has something to do
-local hidden = false -- whether the user put the bar away
 local card_on: commit.Draft? = nil
 -- Its mount. Every card gets one of its own: put in the place of another, it would show the text typed there.
 local card, cards = "", 0
@@ -72,7 +109,6 @@ local function menu(r: repo.Repo): { any }
 end
 
 local function press(cx: any)
-	dock.place(cx)
 	local r = repo.shown
 	local what = r and leading(r)
 	if what == "commit" then
@@ -88,7 +124,6 @@ end
 dock.press = press
 
 local function choose(id: string, cx: any)
-	dock.place(cx)
 	if id == "commit_push" or id == "commit" then
 		commit.start(cx, id == "commit_push")
 	elseif id == "push" then
@@ -163,6 +198,7 @@ end
 -- A widget of Tern's own bar draws one icon and one text, so this one only holds the place, which the user
 -- picks in the bar's editor; outside of the editor the dock itself stands there (`styles/place.css`).
 function dock.offer()
+	tern.css("toolbar", if settings.get("toolbar") then TOOLBAR else "")
 	tern.chrome.widget("git", {
 		name = "Git",
 		description = t("desk.command"),
@@ -200,7 +236,6 @@ local function card_model(d: commit.Draft): any
 		then ""
 		else t("dock.files", { count = if model.list then model.list.count else tern.i18n.number(r.files) })
 	model.fresh = d.fresh
-	model.in_bar = not hidden
 	model.close = t("add.close")
 	return model
 end
@@ -218,7 +253,7 @@ local function draw_card(draft: commit.Draft?)
 	card = "commit-" .. cards
 	tern.ui.mount(card, {
 		ui = "commit",
-		slot = if hidden then "overlay.panel" else "statusbar.widget",
+		slot = "statusbar.widget",
 		model = card_model(draft),
 		event = function(ev, cx)
 			if ev.ev == "subject" then
@@ -256,18 +291,6 @@ function dock.draw()
 	draw_dock(r, draft)
 	tern.chrome.refresh()
 	draw_card(if draft and not draft.quiet and not desk.shown then draft else nil)
-end
-
--- With the bar put away the card has nothing to hang from, and floats. Tern doesn't say when that happens, so
--- this runs again whenever something happens in the window.
-function dock.place(cx: any)
-	if cx.settings:get("widgets_hidden") ~= hidden then
-		hidden = not hidden
-		-- An open card moves along, with what is typed in it.
-		tern.ui.unmount(card)
-		card_on = nil
-		dock.draw()
-	end
 end
 
 function dock.is_shown(): boolean

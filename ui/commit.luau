@@ -100,12 +100,8 @@ return {
 		ui.bind("close", "click")
 		drawn = {}
 		draw(ui, model)
-		if model.fresh or model.in_bar then
-			ui.layer("card", "popover", { trap = "none", focus = if model.fresh then "subject" else nil })
-		end
-		if model.in_bar then
-			ui.anchor("card", "spot", { side = "below", gap = 6, margin = 8, sizing = "fit", dismiss = false })
-		end
+		ui.layer("card", "popover", { trap = "none", focus = if model.fresh then "subject" else nil })
+		ui.anchor("card", "spot", { side = "below", gap = 6, margin = 8, sizing = "fit", dismiss = false })
 	end,
 	update = draw,
 	event = function(ui: any, ev: any)
