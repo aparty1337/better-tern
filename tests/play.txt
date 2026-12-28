@@ -1,63 +1,107 @@
-# The play button adds a configuration, runs the selected one, and takes another from the picker.
+# The play button: a configuration's block opens in the corner without the keys, closes after a success and stays
+# after a failure, and a program that ignores Ctrl+C is closed by Stop.
+tabs vertical
 run "iex (gc -raw tests/repo.ps1)" done
 run "sleep 1"
 wait 300
 run "sleep 1"
 wait 300
-run "sleep 1"
-wait 300
-run "sleep 1"
-wait 300
-expect-node ".gd-dock .play:not(.gone)"
+expect-node ".gd-dock .play[title^='Add configuration']"
+
+# The first one is asked for, then started.
 click ".gd-dock .play"
 wait 500
 type "dev"
-wait 300
 key Enter
 wait 500
-type "Write-Output ('BT-' + 'OK')"
-wait 300
+type "sleep 3; exit 0"
 key Enter
 wait 500
-ready
-wait 400
-expect "BT-OK"
-expect-node ".gd-dock .play[title^='Run startup script']"
-shot dev
-ready
+expect-node ".tn-pane.pip.pip-glance"
+expect-node ".gd-dock .play[aria-busy='true'][title^='Show the running script']"
+shot running
+# The keys are still in the shell.
+run "sleep 5; 'be' + 'side'"
+expect "beside"
+wait 500
+expect-node ".tn-stage:not(:has(.pip))"
+expect-node ".gd-dock .play[aria-busy='false'][title^='Run startup script']"
+expect-node ".gd-dock .play > .added"
+shot done
+
+# Another, shown below, that fails: its block stays.
 click ".gd-dock .playmore"
 wait 500
 type "Add"
-wait 300
 key Enter
 wait 500
 type "build"
-wait 300
 key Enter
 wait 500
-type "Write-Output ('BT-' + 'BUILD')"
-wait 300
+type "exit 3"
 key Enter
 wait 500
-ready
+click ".gd-dock .playmore"
+wait 500
+type "Where"
+key Enter
+wait 500
+type "Below"
+key Enter
+wait 500
 click ".gd-dock .play"
 wait 500
-expect "BT-BUILD"
-ready
-shot build
+run "sleep 3"
+wait 500
+expect-node ".gd-dock .play > .removed"
+expect-node ".tn-stage:not(:has(.pip))"
+shot failed
+
+# One that ignores Ctrl+C.
+click ".gd-dock .playmore"
+wait 500
+type "Edit"
+key Enter
+wait 500
+type "serve"
+key Enter
+wait 500
+type "[Console]::TreatControlCAsInput = 1; while (1) { sleep 1 }"
+key Enter
+wait 500
+click ".gd-dock .play"
+wait 500
+run "sleep 2"
+expect-node ".gd-dock .play[aria-busy='true']"
+click ".gd-dock .playmore"
+wait 500
+type "Stop"
+key Enter
+wait 1000
+run "sleep 1"
+expect-node ".gd-dock .play[aria-busy='true']"
+wait 5000
+run "sleep 1"
+wait 500
+expect-node ".gd-dock .play[aria-busy='false']"
+expect-node ".gd-dock .play:not(:has(.added, .removed))"
+
+# Removing asks first, and Enter alone keeps it.
 click ".gd-dock .playmore"
 wait 500
 type "Remove"
-wait 300
 key Enter
-wait 700
-expect-node ".gd-dock .play[title^='Run startup script']"
+wait 500
+key Enter
+wait 500
+expect-node ".gd-dock .play[title*='TreatControlCAsInput']"
+click ".gd-dock .playmore"
+wait 500
+type "Remove"
+key Enter
+wait 500
+type "Remove"
+key Enter
+wait 500
+expect-node ".gd-dock .play[title*='exit 0']"
 shot removed
-click ".gd-dock .playmore"
-wait 500
-type "Remove"
-wait 300
-key Enter
-wait 700
-expect-node ".gd-dock .play[title^='Add configuration']"
-shot empty

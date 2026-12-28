@@ -87,26 +87,23 @@ local function fits(cx: any, root: string, tabs: { any }): boolean
 	return inside or #tabs == 0
 end
 
--- Pairs a project with the session an older version made for it, then known only by name, and forgets a
--- session that is gone. From here the session is remembered by id, so renaming it changes nothing.
+-- Pairs a project with the session an older version made for it in this window, then known only by name, and
+-- forgets a session that is gone. From here the session is remembered by id, so renaming it changes nothing.
 local function claim(cx: any)
+	local window = cx:window_key()
 	local live: { [number]: boolean } = {}
 	for _, s in cx.session:sessions() do
 		live[s.id] = true
 	end
 	local owners: { [number]: boolean } = {}
-	local stale: { string } = {}
 	for _, project in projects.all() do
-		if project.session then
-			if live[project.session] then
-				owners[project.session] = true
-			else
-				table.insert(stale, project.root)
-			end
+		local id = projects.session(project.root, window) or project.session
+		if id and live[id] then
+			projects.bind(project.root, window, id)
+			owners[id] = true
+		else
+			projects.bind(project.root, window, nil)
 		end
-	end
-	for _, root in stale do
-		projects.bind(root, nil)
 	end
 	local tabs: { [number]: { any } } = {}
 	for _, tab in cx.session:tabs() do
@@ -118,11 +115,11 @@ local function claim(cx: any)
 		table.insert(list :: { any }, tab)
 	end
 	for _, project in projects.all() do
-		if not project.session then
+		if not projects.session(project.root, window) then
 			local name = string.lower(project.name)
 			for _, s in cx.session:sessions() do
 				if not owners[s.id] and string.lower(s.name) == name and fits(cx, project.root, tabs[s.id] or {}) then
-					projects.bind(project.root, s.id)
+					projects.bind(project.root, window, s.id)
 					owners[s.id] = true
 					break
 				end
@@ -135,17 +132,12 @@ end
 -- still holding only the shell it opened with.
 local function session_for(cx: any, root: string): (number, boolean)
 	claim(cx)
-	local name = projects.name(root)
-	local project = projects.get(root)
-	local id = project and project.session
+	local window = cx:window_key()
+	local id = projects.session(root, window)
 	if id then
-		for _, s in cx.session:sessions() do
-			if s.id == id then
-				return s.id, false
-			end
-		end
-		projects.bind(root, nil)
+		return id, false
 	end
+	local name = projects.name(root)
 	local taken: { [string]: boolean } = {}
 	for _, s in cx.session:sessions() do
 		taken[string.lower(s.name)] = true
@@ -155,7 +147,7 @@ local function session_for(cx: any, root: string): (number, boolean)
 		unique, n = `{name} {n}`, n + 1
 	end
 	local made = cx.sessions:create({ name = unique, cwd = projects.native(root) })
-	projects.bind(root, made.id)
+	projects.bind(root, window, made.id)
 	return made.id, true
 end
 
@@ -206,13 +198,14 @@ end
 -- Moving a full window's tabs outlasts a handler's 500 ms budget, so each step moves one.
 local function step(cx: any, run: Run)
 	claim(cx)
+	local window = cx:window_key()
 	local live: { [number]: any } = {}
 	local movable: { [number]: string } = {}
 	local manual = run.only == nil
 	for _, s in cx.session:sessions() do
 		live[s.id] = s
 		if not s.locked then
-			local owner = projects.owner(s.id)
+			local owner = projects.owner(s.id, window)
 			if owner then
 				movable[s.id] = owner.root
 			elseif manual or s.name == STARTER then
@@ -229,7 +222,7 @@ local function step(cx: any, run: Run)
 			local panes = leaves(layout.root, {})
 			local root = if wanted(run, panes) then target(cx, layout, panes, home :: string) else nil
 			if root then
-				local dest = projects.session(root)
+				local dest = projects.session(root, window)
 				local at = dest and live[dest]
 				if #layout.floats > 0 then
 					run.failed[tab.id] = t("group.floats")
@@ -287,7 +280,7 @@ local function step(cx: any, run: Run)
 		end
 		for _, s in cx.session:sessions() do
 			-- A session made by hand is left where it is, empty or not.
-			if run.left[s.id] and not tabs[s.id] and not s.locked and (s.name == STARTER or projects.owner(s.id)) then
+			if run.left[s.id] and not tabs[s.id] and not s.locked and (s.name == STARTER or projects.owner(s.id, window)) then
 				cx.sessions:close(s.id)
 			end
 		end

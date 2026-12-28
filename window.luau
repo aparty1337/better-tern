@@ -171,10 +171,21 @@ tern.timer(0, update.report)
 tern.timer(20000, update.watch)
 
 tern.on("agent_finished", function(ev, cx)
+	play.ended(ev.pane, ev.result, cx)
 	desk.agent_finished(ev.pane, cx)
 end)
-tern.on("pane_closed", function(ev, _cx)
-	play.closed(ev.pane)
+tern.on("agent_state", function(ev, _cx)
+	if ev.new ~= "exited" then
+		play.restarted(ev.pane)
+	end
+end)
+tern.on("pane_closed", function(ev, cx)
+	play.closed(ev.pane, cx)
+end)
+-- After a reload its blocks are there at once, in a new window a little after the start.
+tern.timer(0, play.adopt)
+tern.on("window_start", function()
+	tern.timer(1000, play.adopt)
 end)
 tern.on("window_start", repo.refresh)
 -- A reload runs no `window_start` in a window that had one.

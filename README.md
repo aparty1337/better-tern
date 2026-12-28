@@ -94,10 +94,13 @@ A Git panel like GitHub Desktop, run configurations, commit messages written by 
 
 **Run configurations**, from the play button left of the Git button:
 
-- The split button shows the configuration selected for the repository and starts it in a shell tab of its own; the
-  arrow opens a searchable list of the repository’s configurations.
+- The split button shows the configuration selected for the repository and starts it; the arrow opens a searchable
+  list of the repository’s configurations.
+- The output shows in the corner above your chat, and the keys stay in the chat. It closes by itself when the command
+  succeeds and stays when it fails; the button shows which. Click the button while it runs to type into it.
+- For a server, show the output below the chat or in a tab of its own instead. Several can run at once.
 - Add, edit or remove a configuration, copy one from another project, and stop the one running. Configurations are
-  kept per repository in the plugin’s data, so every tab and session of the repository has them.
+  kept on your computer, and every tab, session and worktree of the repository has them.
 
 **Projects and tabs:**
 

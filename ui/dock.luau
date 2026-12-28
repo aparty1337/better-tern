@@ -8,13 +8,15 @@ local UP = line("M8 13V3.5M4.5 7 8 3.5 11.5 7")
 local DOWN = line("M8 3v9.5M4.5 9 8 12.5 11.5 9")
 local MORE = line("M5 6.5 8 9.5 11 6.5")
 local PLAY = line("M5.5 3.5v9l7-4.5z")
+local CHECK = line("M3.5 8.5l3 3 6-7")
+local CROSS = line("M4.5 4.5l7 7M11.5 4.5l-7 7")
 
 type Work = {
 	added: string, removed: string, dirty: boolean, changes: string, behind: string?, behind_hint: string,
 	action: string, arrow: boolean, busy: boolean, hint: string, more: string, menu: { any },
 }
 
-type Play = { label: string, title: string }
+type Play = { label: string, title: string, state: string, steady: boolean? }
 
 type Model = { git: string, work: Work?, play: Play?, row: boolean }
 
@@ -29,6 +31,12 @@ local function draw(ui: any, model: Model)
 	ui.classes("playmore", if p then "part playmore" else "part playmore gone")
 	ui.attr("playmore", "title", if p then p.title else "")
 	ui.text("playlabel", if p then p.label else "")
+	local state = if p then p.state else ""
+	ui.classes("playicon", if state == "running" then "gone" else "icon")
+	ui.classes("playspin", if state ~= "running" then "gone" elseif p.steady then "steady" else "spin")
+	ui.classes("playmark", if state == "done" then "icon added" elseif state == "failed" then "icon removed" else "gone")
+	ui.svg("playmark", if state == "failed" then CROSS else CHECK)
+	ui.attr("play", "aria-busy", tostring(state == "running"))
 	ui.classes("runrule", if p then "rule" else "rule gone")
 	ui.attr("git", "title", model.git)
 	ui.classes("git", "part git")
@@ -65,10 +73,11 @@ return {
 		ui.bind("play", "click")
 		ui.bind("play", "contextmenu")
 		ui.el("playicon", "play", "span")
-		ui.classes("playicon", "icon")
 		ui.svg("playicon", PLAY)
+		ui.el("playspin", "play", "span")
 		ui.el("playlabel", "play", "span")
 		ui.classes("playlabel", "playlabel")
+		ui.el("playmark", "play", "span")
 		ui.el("playmore", "dock", "div")
 		ui.attr("playmore", "role", "button")
 		ui.bind("playmore", "click")

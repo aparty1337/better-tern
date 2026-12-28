@@ -4,7 +4,9 @@ export type Project = {
 	root: string,
 	name: string, -- the session it starts with
 	manual: boolean?, -- opened by hand, so it counts without being a repository
-	session: number?, -- the session the plugin made for it, whatever the user renames it to
+	-- By window: the session the plugin made for it there, whatever the user renames it to.
+	sessions: { [string]: number }?,
+	session: number?, -- the same as 1.4.6 kept it, for whichever window came last
 }
 
 local WINDOWS = tern.runtime.os == "windows"
@@ -58,24 +60,24 @@ function projects.get(root: string): Project?
 	return at and list[at]
 end
 
--- The session remembered for the project, if it was made for it.
-function projects.session(root: string): number?
+-- The session remembered for the project in `window`, if it was made for it.
+function projects.session(root: string, window: string): number?
 	local project = projects.get(root)
-	return project and project.session
+	return project and project.sessions and project.sessions[window]
 end
 
--- The project whose session this is.
-function projects.owner(id: number): Project?
+-- The project whose session this is in `window`.
+function projects.owner(id: number, window: string): Project?
 	for _, project in projects.all() do
-		if project.session == id then
+		if project.sessions and project.sessions[window] == id then
 			return project
 		end
 	end
 	return nil
 end
 
--- Remembers `id` as the project's session, or forgets it with `nil`.
-function projects.bind(root: string, id: number?)
+-- Remembers `id` as the project's session in `window`, or forgets it with `nil`.
+function projects.bind(root: string, window: string, id: number?)
 	local list = projects.all()
 	local at = index_of(list, root)
 	if not at then
@@ -86,10 +88,22 @@ function projects.bind(root: string, id: number?)
 		list = projects.all()
 		at = index_of(list, root) :: number
 	end
-	if list[at].session ~= id then
-		list[at].session = id
+	local project = list[at]
+	local sessions = project.sessions or {}
+	if sessions[window] ~= id then
+		sessions[window] = id
+		project.sessions = if next(sessions) then sessions else nil
+		if project.session == id then
+			project.session = nil
+		end
 		tern.kv.set("projects", list)
 	end
+end
+
+-- The main checkout of the repository at `root`: the `.git` of a linked worktree is a file that names it.
+function projects.main(root: string): string
+	local ok, link = pcall(tern.fs.read, root .. "/.git", 4096)
+	return ok and string.match(projects.normal(link), "^gitdir: (.+)/%.git/worktrees/") or root
 end
 
 -- The outermost repository holding `path`, so vendored clones and submodules stay in their project.
@@ -103,13 +117,7 @@ local function repository(path: string): string?
 		end
 		at = projects.parent(at)
 	end
-	if not found then
-		return nil
-	end
-	-- A linked worktree's `.git` is a file that names the main checkout.
-	local ok, link = pcall(tern.fs.read, found .. "/.git", 4096)
-	local main = ok and string.match(projects.normal(link), "^gitdir: (.+)/%.git/worktrees/")
-	return main or found
+	return found and projects.main(found)
 end
 
 -- The innermost repository holding `path`, which may have `..` in it: the one a commit there goes to.

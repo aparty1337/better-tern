@@ -162,13 +162,13 @@ local function dock_event(ev: any, cx: any)
 end
 
 local function draw_dock(r: repo.Repo?, draft: commit.Draft?)
-	local work = r and work_model(r, draft)
+	local work, run = r and work_model(r, draft), r and play.model(r.root)
 	at_work = work ~= nil
 	for id, slot in DOCKS do
 		local model = {
 			git = t("desk.command"),
 			work = work,
-			play = if r then play.model(r.root) else nil,
+			play = run,
 			row = slot == "sidebar.panel",
 		}
 		-- Whether it is mounted is Tern's to say: a handler cut off for running too long may never have got there.
