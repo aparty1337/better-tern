@@ -1,6 +1,6 @@
 --!strict
--- The Git tab's button, the changed lines and the commit button at the window's top right, the latter's
--- menu, and the card below it where a message is written.
+-- The Git tab's button, the changed lines and the commit button in Tern's widget bar, the latter's menu, and
+-- the card beside it where a message is written.
 local commit = require("./commit")
 local desk = require("./desk")
 local form = require("./form")
@@ -12,11 +12,7 @@ local t = require("./text")
 local update = require("./update")
 local writer = require("./writer")
 
--- Escape closes a panel in `overlay.panel` before a review or another block shown over the tab, as that slot
--- lies above them. So the buttons have a second mount, drawn from the sidebar in a layer Escape passes by; it
--- is the one shown while they sit in the toolbar's row (`styles/place.css`).
-local DOCKS = { dock = "overlay.panel", ["dock-row"] = "sidebar.panel" }
-local BACK_MS = 1000 -- until buttons Escape took come back; a second Escape gets past them meanwhile
+local DOCK = "dock"
 local MOST_FILES = 100 -- in the card's list; the rest is only counted
 
 local dock = {
@@ -24,6 +20,7 @@ local dock = {
 }
 
 local at_work = false -- whether the button has something to do
+local hidden = false -- whether the user put the bar away
 local card_on: commit.Draft? = nil
 -- Its mount. Every card gets one of its own: put in the place of another, it would show the text typed there.
 local card, cards = "", 0
@@ -75,6 +72,7 @@ local function menu(r: repo.Repo): { any }
 end
 
 local function press(cx: any)
+	dock.place(cx)
 	local r = repo.shown
 	local what = r and leading(r)
 	if what == "commit" then
@@ -90,6 +88,7 @@ end
 dock.press = press
 
 local function choose(id: string, cx: any)
+	dock.place(cx)
 	if id == "commit_push" or id == "commit" then
 		commit.start(cx, id == "commit_push")
 	elseif id == "push" then
@@ -161,30 +160,32 @@ local function dock_event(ev: any, cx: any)
 	end
 end
 
+-- A widget of Tern's own bar draws one icon and one text, so this one only holds the place, which the user
+-- picks in the bar's editor; outside of the editor the dock itself stands there (`styles/place.css`).
+function dock.offer()
+	tern.chrome.widget("git", {
+		name = "Git",
+		description = t("desk.command"),
+		icon = "branch",
+		render = function()
+			local r = repo.shown
+			local work = r and work_model(r, nil)
+			return { text = if work then work.action else "" }
+		end,
+	})
+end
+
 local function draw_dock(r: repo.Repo?, draft: commit.Draft?)
-	local work = r and work_model(r, draft)
-	at_work = work ~= nil
-	for id, slot in DOCKS do
-		local model = {
-			git = t("desk.command"),
-			work = work,
-			play = if r then play.model(r.root) else nil,
-			row = slot == "sidebar.panel",
-		}
-		-- Whether it is mounted is Tern's to say: a handler cut off for running too long may never have got there.
-		if not pcall(tern.ui.update, id, model) then
-			tern.ui.mount(id, {
-				ui = "dock",
-				slot = slot,
-				model = model,
-				event = dock_event,
-				closed = function(reason)
-					if reason == "dismissed" then
-						tern.timer(BACK_MS, dock.draw)
-					end
-				end,
-			})
-		end
+	local model = {
+		git = t("desk.command"),
+		work = r and work_model(r, draft),
+		play = if r then play.model(r.root) else nil,
+	}
+	at_work = model.work ~= nil
+	-- Whether it is mounted is Tern's to say: a handler cut off for running too long may never have got there.
+	-- In this slot Escape passes it by, for the review or another block shown over the tab.
+	if not pcall(tern.ui.update, DOCK, model) then
+		tern.ui.mount(DOCK, { ui = "dock", slot = "statusbar.widget", model = model, event = dock_event })
 	end
 end
 
@@ -199,6 +200,7 @@ local function card_model(d: commit.Draft): any
 		then ""
 		else t("dock.files", { count = if model.list then model.list.count else tern.i18n.number(r.files) })
 	model.fresh = d.fresh
+	model.in_bar = not hidden
 	model.close = t("add.close")
 	return model
 end
@@ -216,7 +218,7 @@ local function draw_card(draft: commit.Draft?)
 	card = "commit-" .. cards
 	tern.ui.mount(card, {
 		ui = "commit",
-		slot = "overlay.panel",
+		slot = if hidden then "overlay.panel" else "statusbar.widget",
 		model = card_model(draft),
 		event = function(ev, cx)
 			if ev.ev == "subject" then
@@ -252,7 +254,20 @@ function dock.draw()
 		draft.repo = r -- its files as git last told them
 	end
 	draw_dock(r, draft)
+	tern.chrome.refresh()
 	draw_card(if draft and not draft.quiet and not desk.shown then draft else nil)
+end
+
+-- With the bar put away the card has nothing to hang from, and floats. Tern doesn't say when that happens, so
+-- this runs again whenever something happens in the window.
+function dock.place(cx: any)
+	if cx.settings:get("widgets_hidden") ~= hidden then
+		hidden = not hidden
+		-- An open card moves along, with what is typed in it.
+		tern.ui.unmount(card)
+		card_on = nil
+		dock.draw()
+	end
 end
 
 function dock.is_shown(): boolean

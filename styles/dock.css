@@ -4,7 +4,7 @@
 .gd-dock {
 	display: flex;
 	align-items: center;
-	height: 28px;
+	height: 22px;
 	padding: 2px;
 	box-sizing: border-box;
 	border-radius: var(--r-ctl);
@@ -18,7 +18,7 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	height: 24px;
+	height: 18px;
 	padding: 0 8px;
 	border-radius: var(--r-chip);
 	white-space: nowrap;

@@ -2,7 +2,8 @@
 -- Tern's Files pane on the right of the blocks. Tern keeps it on the left and has no setting for the
 -- side, so this leans on the classes of its window: `.ft` is the pane, `.tn-stage` holds the blocks, and
 -- `ft-over` is set while a narrow window lays the pane over them. The Agent Inspector (`.tn-inspector`) stands
--- there too, in the blocks' right margin; it goes beyond the pane.
+-- there too, in the blocks' right margin; it goes beyond the pane. Where the pane reaches down beside the widget
+-- bar, the bar makes room on its side.
 local settings = require("./settings")
 
 local WIDTH = "file_tree.width"
@@ -21,6 +22,10 @@ html:not(.ft-over) .tn-stage:has(> .ft.on) {
 .tn-stage > .ft { left: auto !important; right: calc(-1 * var(--bt-files)) !important; width: var(--bt-files) !important; }
 html.ft-over .tn-stage > .ft { right: 0 !important; }
 .tn-stage > .ft > .ft-grip { display: none !important; }
+html.tn-widgets:is(.dense-islands, .lay-tiles):not(.lay-dock, .ft-over) #widgetbar {
+	margin-left: 0 !important;
+	margin-right: calc(var(--bt-files, 0px) / var(--tn-zoom, 1)) !important;
+}
 ]]
 
 local files = {}
